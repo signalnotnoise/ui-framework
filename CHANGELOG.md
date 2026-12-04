@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 — December 4, 2026
+
+- FW-014: repeating animation playback. `AnimationSpec` gains `RepeatCount`
+  (including `RepeatForever`) and `AutoReverse` plus `Loop`/`Pulse` factories;
+  loops are ambient, honor reduced motion, interrupt and clean up like
+  one-shot transitions, which keep their existing behavior. See
+  [animation](docs/animation.md#repeating-playback-fw-014).
+- FW-013: reusable Tabs, Progress/ProgressIndeterminate, Link, Overlay layout
+  and Text/TextAlign content alignment over native WPF controls; trees and
+  menus remain native interop by decision. See
+  [reusable controls](docs/controls.md).
+
 ## 1.3.0 — November 21, 2026
 
 - FW-040: independent Button/IconButton tooltip text, null restoration and empty

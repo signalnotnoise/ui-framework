@@ -70,11 +70,14 @@ internal static class NativeStyleComparison
                         releases++;
                     }).Id($"island-{index}")).ToArray())).Height(1080);
         }
+        var presentationWatch = Stopwatch.StartNew();
         using var source = new HwndSource(new HwndSourceParameters("Native island benchmark")
         {
             Width = 1320, Height = 1080, PositionX = -10000, PositionY = -10000,
             WindowStyle = unchecked((int)0x80000000)
         });
+        presentationWatch.Stop();
+        var presentationMilliseconds = presentationWatch.Elapsed.TotalMilliseconds;
         var mountAllocation = GC.GetAllocatedBytesForCurrentThread();
         var watch = Stopwatch.StartNew();
         using var host = new ViewHost(Build);
@@ -130,6 +133,10 @@ internal static class NativeStyleComparison
             SchemaVersion = 2, Scenario = preserved ? "native-preserve" : "native-inherit",
             Rows = 32, MixedOperations = 50, Presentation = "hidden-hwnd", InitialScope = initialScope.ToString(),
             MountMilliseconds = mountTime, MountAllocatedBytes = mountBytes, MountBodyBuilds = mountBuilds,
+            // Presentation source is created before this runner's mount interval, so the
+            // through-layout figure equals the inclusive mount time here.
+            PresentationInitializationMilliseconds = presentationMilliseconds,
+            MountThroughLayoutMilliseconds = mountTime,
             Milliseconds = totalTime, AllocatedBytes = totalBytes, BodyBuilds = builds - mountBuilds,
             Mounts = updateCreates, Unmounts = updateReleases, TotalCreates = creates, TotalReleases = releases,
             Phases = phases, Runtime = Environment.Version.ToString(), TimeUtc = DateTimeOffset.UtcNow

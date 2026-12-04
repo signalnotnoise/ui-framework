@@ -10,7 +10,7 @@ Declarative C# components, reactive state and native WPF rendering. Requires .NE
 In a .NET 10 WPF application, install the package:
 
 ```powershell
-dotnet add package SignalNotNoise.UI.Wpf --version 1.3.0
+dotnet add package SignalNotNoise.UI.Wpf --version 1.4.0
 ```
 
 In your WPF window constructor, after `InitializeComponent()`:
@@ -54,6 +54,18 @@ and application shutdown remain application-owned. Non-Windows renderers are
 not included. See the repository API contract and release evidence for scope.
 
 See the [source and examples](https://github.com/signalnotnoise/ui-framework), [documentation](https://github.com/signalnotnoise/ui-framework/tree/main/docs), and [issue tracker](https://github.com/signalnotnoise/ui-framework/issues). Licensed under MIT.
+
+## Reusable controls and repeating playback (1.4.0)
+
+`UI.Tabs`, `UI.Progress`/`UI.ProgressIndeterminate`, `UI.Link` and `UI.Overlay`
+compose over native WPF TabControl, ProgressBar, Hyperlink and single-cell
+layout; `TextAlign` aligns Text/Link content while `Align` places the frame.
+Trees and menus remain native interop. Animation specs gain `RepeatCount`
+(including `AnimationSpec.RepeatForever`) and `AutoReverse` with
+`AnimationSpec.Loop`/`Pulse` factories, so a status halo can pulse declaratively:
+`.Opacity(active ? .85 : 0).Animate(AnimationProperties.Opacity, active ? AnimationSpec.Pulse(TimeSpan.FromSeconds(1.7)) : null)`.
+Existing one-shot specs are unchanged. See the repository control and animation
+guides for lifecycle, interruption and reduced-motion rules.
 
 ## Button hints (1.3.0)
 

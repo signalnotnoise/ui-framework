@@ -107,6 +107,46 @@ public static class UI
     public static View Toggle(string label, State<bool> value) => Toggle(label, value.Binding());
     public static View Toggle(string label, Binding<bool> value) => new(ViewKind.Toggle)
         { Content = label, Checked = value.Value, ToggleChanged = next => value.Value = next, ReadChecked = () => value.Value };
+    /// <summary>Stacks children in one shared cell in declaration order; later children draw above earlier ones.
+    /// Each child keeps its own Align placement inside the cell.</summary>
+    public static View Overlay(params View[] children) => new(ViewKind.Overlay) { Children = children };
+    /// <summary>Determinate progress. The value is read when the body builds, like other displayed state.</summary>
+    public static View Progress(double value, double maximum = 1) =>
+        new ProgressSpec(value, maximum).IsValid
+            ? new(ViewKind.Progress) { Progress = new(value, maximum) }
+            : throw new ArgumentOutOfRangeException(nameof(value), "Progress requires a finite positive maximum and a value within [0, maximum].");
+    /// <summary>Activity display without a determinate value.</summary>
+    public static View ProgressIndeterminate() => new(ViewKind.Progress) { Progress = new(0, 1, true) };
+    /// <summary>A hyperlink-styled text action. Use a Button for a primary command.</summary>
+    public static View Link(string text, Action click)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        ArgumentNullException.ThrowIfNull(click);
+        return new(ViewKind.Link) { Content = text, Click = click };
+    }
+    public static View Tabs(IReadOnlyList<TabPage> pages, State<int> selectedIndex) => Tabs(pages, selectedIndex.Binding());
+    /// <summary>Titled pages with native tab selection. Indices are positional; out-of-range values
+    /// display no page without changing the binding. Pages stay mounted, so their state is retained.</summary>
+    public static View Tabs(IReadOnlyList<TabPage> pages, Binding<int> selectedIndex)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentNullException.ThrowIfNull(selectedIndex);
+        if (pages.Count == 0) throw new ArgumentException("Tabs requires at least one page.", nameof(pages));
+        foreach (var page in pages)
+        {
+            ArgumentNullException.ThrowIfNull(page);
+            ArgumentNullException.ThrowIfNull(page.Title);
+            ArgumentNullException.ThrowIfNull(page.Content);
+        }
+        var snapshot = pages.ToArray();
+        return new(ViewKind.Tabs)
+        {
+            Options = snapshot.Select(page => page.Title).ToArray(),
+            Children = snapshot.Select(page => page.Content).ToArray(),
+            SelectedIndex = selectedIndex.Value,
+            SelectionChanged = index => selectedIndex.Value = index, ReadSelectedIndex = () => selectedIndex.Value
+        };
+    }
     public static View Scroll(View content) => new(ViewKind.Scroll) { Children = [content] };
     /// <summary>Keyed rows with a finite viewport. Only visible rows and a scroll buffer mount.</summary>
     public static View VirtualList(IEnumerable<View> rows, double height) =>

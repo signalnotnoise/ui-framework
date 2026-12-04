@@ -1,6 +1,6 @@
 # UI Framework backlog
 
-Last updated: November 21, 2026.
+Last updated: December 4, 2026.
 
 FW-040/FW-041 shipped in 1.3.0 on November 21 from 9aad40d. Both hosted
 workflows passed, including 32/32 checks each against unchanged baseline and
@@ -320,8 +320,8 @@ remains a separate exact-commit check after push.
 | Done | FW-017 | P2 | Establish cohesive theme and visual acceptance | Done — scoped visual/error acceptance |
 | Done | FW-024 | P2 | Publish alpha.7 | Done — publication history reconciled |
 | Done | FW-019 | P2 | Validate independent sample adoption and upgrades | Done — published alpha.6 to alpha.7 |
-| 12 | FW-013 | P3 | Evaluate additional reusable control APIs | Deferred |
-| 13 | FW-014 | P3 | Opacity/translation first slice; evaluate broader expansion | First slice done locally; broader expansion deferred |
+| Done | FW-013 | P3 | Evaluate additional reusable control APIs | Done — Tabs, Progress, Link, Overlay and text alignment implemented; trees/menus stay native interop by decision (December 4, 2026) |
+| Done | FW-014 | P3 | Opacity/translation first slice; evaluate broader expansion | Done — repeat/auto-reverse playback prepared for 1.4.0 (December 4, 2026); first slice shipped in 1.1.0; publication pending exact-commit hosted gates |
 | Complete | FW-029 | P2 | Ship corrected embedded package README | Done November 20 — verified in public 1.1.0; 1.0.0 immutable |
 | Later | FW-025 | P3 | Add contextual runtime failure diagnostics | Deferred — post-v1 |
 | Later | FW-026 | P3 | Revalidate physical Narrator after peer-cache cleanup | Deferred — post-v1 follow-up |
@@ -917,13 +917,118 @@ docking or splitter tasks.
 
 ### FW-013 Evaluate reusable controls
 
-Collect concrete framework use cases for tabs, link presentation, content
-alignment, trees, menus and progress controls. Distinguish outer frame alignment
-(already supported) from content alignment. Prefer existing native interop
-until the reusable API and ownership are clear; specialized timelines, charts
-and dials need demonstrated demand.
+Status: **Done — December 4, 2026**. User approved the scoped outcome: implement
+Tabs, Progress and Link plus the supporting Overlay layout and text content
+alignment; trees and menus remain native interop until a consumer gap is
+demonstrated. Core adds `UI.Tabs`/`TabPage`, `UI.Progress`/
+`UI.ProgressIndeterminate` with `ProgressSpec`, `UI.Link`, `UI.Overlay`, and
+`TextAlign`/`ContentAlignment`; ViewKind grows append-only. WPF owns native
+TabControl/ProgressBar/Hyperlink/single-cell Grid rendering, picker-style
+selection read-back for tabs, retained page identity and pre-patch validation.
+Outer frame alignment stays `Align`; content alignment is now distinct and
+implemented for Text/Link. [Contract](controls.md).
+
+Validation: 250 Release tests pass under .NET SDK 10.0.404, including ten
+`ReusableControlsTests` checks (determinate/indeterminate values and RangeValue
+automation, invalid-value rejection, link Invoke, tab selection/retention/title
+updates, overlay stacking/alignment, text alignment) and the extended declared
+enum renderability guard. Zero-warning solution build; skill reference and both
+curated/generated graph checks pass. Performance is shared with FW-014 below:
+seven alternating before/after pairs against d2f4b63 keep every full-list and
+themed metric within budget and body builds identical; allocation changes are
++0.10–1.04%. The first run's virtualized mount median (+41.89%) is preserved as
+a reported regression: raw pairs show a first-process mount mode (746–807 ms
+first, 469–526 ms second regardless of binary), and a focused virtualized
+repeat measures −4.68% with identical 27/165 mount/update builds. Artifacts:
+`artifacts/fw013-fw014-performance` and
+`artifacts/fw013-fw014-virtualized-repeat`. Accepted baseline and budgets are
+unchanged; hosted exact-commit validation and any release remain separate.
+Review follow-up same day: two confirmed defects fixed with regression checks —
+a throwing removed page's `Dispose` could strand newly mounted and later removed
+pages outside host fault cleanup (`PatchTabs` now commits the child list first
+and releases added/removed pages guarded exactly-once), and bubbling
+`SelectionChanged` from a nested Picker/Tabs could invoke the outer Tabs
+binding (now filtered to the tab control's own events). Cumulative 7-pair
+re-measurement including the fixes preserves one load-contaminated full-list
+update report (+24.35%, both binaries at 7.3–8.4 s in early pairs then 3.5–4.7 s;
+`artifacts/fw013-fw014-fixes-performance`) and a quiet-machine full-list repeat at
+−4.59% update / +5.88% mount with mount-through-layout +1.17%
+(`artifacts/fw013-fw014-fixes-full-repeat`); allocations stay +0.08–1.03% with
+identical body builds, so no fix-attributable regression is evidenced.
+Second review same day: native first-presentation auto-selection rewrote an
+out-of-range Tabs binding (99 → 0); empty selection is now held until
+presentation settles at context idle, then user selection flows
+(`OutOfRangeTabsSelectionSurvivesPresentationAndAllowsUserSelection`).
+
+Original scope: collect concrete framework use cases for tabs, link presentation,
+content alignment, trees, menus and progress controls. Distinguish outer frame
+alignment (already supported) from content alignment. Prefer existing native
+interop until the reusable API and ownership are clear; specialized timelines,
+charts and dials need demonstrated demand.
 
 ### FW-014 Evaluate broader expansion
+
+Status December 4, 2026: **Done — repeating playback prepared for 1.4.0**.
+GuidedGrade's pinned-1.3.0 gap (an MCP halo needing a native `DoubleAnimation`)
+supplied the concrete consumer case. `AnimationSpec` keeps its shipped
+constructor and gains additive `RepeatCount` (`RepeatForever` = -1),
+`AutoReverse`, and `Loop`/`Pulse` factories, so existing specs remain one-shot.
+Loops alternate between previous/current logical destinations (motion defaults
+on first mount), start/resume on loaded views, settle under inherited or
+Windows reduced motion and resume loops on re-enable without replaying
+one-shots; finite playback completes onto the destination and playback-spec
+changes restart or end clocks. `PulseIndicatorExample` is the compiled
+framework-only consumer: steady center, halo fading out and back on a
+1.7-second cycle while active, static when inactive, no animation retained on
+removal. Eleven `AnimationLoopTests` checks cover values across cycles through a
+loaded window, finite completion, retarget/spec-change interruption,
+suppression, invalid playback and mount-active load start; all 250 Release
+tests pass under .NET SDK 10.0.404. Performance: the shared FW-013/FW-014
+seven-pair comparison against d2f4b63 stays within budget except the preserved
+first-run virtualized mount-median regression, explained by the raw
+first-process mount mode and reversed by a focused repeat (−4.68%); isolated
+rapid-retarget medians are 3.24 ms enabled / 0.14 ms disabled with 42.9/7.5 MB
+refresh allocations (November evidence: 4.000/0.143 ms, 44.1/7.1 MB).
+Artifacts: `artifacts/fw013-fw014-performance`,
+`artifacts/fw013-fw014-virtualized-repeat`, `artifacts/fw014-animation-retarget`.
+A `--trace-phases` control diagnostic (`artifacts/fw013-mount-phase-b148a5ed`,
+ten fresh processes verified against every original manifest hash) isolates the
+mount-mode variability to WPF presentation-prime startup inside the inclusive
+mount timing — mount-render, dispatcher, layout, UI-thread CPU, GC and geometry
+are identical across modes — so no virtualization change is justified by the
+signal. Splitting presentation-initialization timing out of the harness while
+retaining inclusive `MountMilliseconds` and budgets is the retained harness-only
+recommendation; the original failure report is preserved, not rewritten. That
+split landed the same day at user direction after verification against the
+diagnosing thread: every comparison report now emits
+`PresentationInitializationMilliseconds`/`MountThroughLayoutMilliseconds` and
+the summary carries a non-gating diagnostic table plus recorded run order
+(`position` per process, `firstStarts` per scenario). An 8-pair identical-binary
+control (`artifacts/mount-split-identical-8pair`, 4/4 first starts) measures
+virtualized mount-through-layout at −0.59% while the inclusive metric swings
+−12.87% and a full-list identical-binary mount flags +15.13% — attribution the
+gate previously could not make. Inclusive metric, budgets and release
+eligibility are unchanged.
+Availability for GuidedGrade: prepared as 1.4.0; the pinned 1.3.0 package is
+unchanged and adoption requires the 1.4.0 publication gates to pass. Layout motion,
+springs, sequences, completion callbacks and non-Windows renderers remain
+separately deferred. Review follow-up same day: unloading a loop left the
+static `SystemParameters.StaticPropertyChanged` subscription rooting the frame
+(now loaded-only, explicitly released on unload, with collectability and
+reload/suppression regression checks), and adopting a pulse over an in-flight
+one-shot at the same destination stopped the old clock without starting the
+loop (now falls back to the displayed value as alternate endpoint; verified for
+opacity and translation). Second review same day: that fallback still mistook
+uninitialized alternate defaults (opacity 1, translation 0) for recorded
+endpoints when the destination differed from them — alternates are now tracked
+as recorded per property, verified at destinations .8/8 with displayed-value
+continuity — and a policy-off first load returned from `ResumeLoops` before
+subscribing to the Windows preference (now observed before the policy gate;
+unload collection retained). Post-fix 7-pair recheck
+(`artifacts/fw013-fw014-second-review-performance`): all cells within budget,
+mount-through-layout −0.42%/−1.98%, allocations +0.09–1.03%, builds identical;
+the review's accepted-baseline 8-pair run (32/32) covers the pre-fix source and
+the hosted exact-candidate gate remains authoritative. [Contract](animation.md#repeating-playback-fw-014).
 
 Status November 19, 2026: **First slice done locally; broader expansion deferred**.
 Owner: Codex. Opacity/translation destinations, explicit timing/property masks,

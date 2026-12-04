@@ -110,6 +110,24 @@ GitHub validation runs this check in a separate Windows job and uploads the evid
 
 Timing remains noisy on shared machines. Inspect all repetitions and repeat with more samples when warranted; keep the failed evidence. Fresh processes still incur JIT work, and warmup primarily primes system caches. Allocations cover the UI thread, not total process memory. These workloads do not measure frame latency, scrolling smoothness, GPU cost, or every control. A passing budget is evidence for these scenarios, not a guarantee against every performance regression. If the sample becomes incompatible with the old framework API, repair the comparison explicitly instead of silently dropping the baseline.
 
+## Mount timing decomposition (diagnostic)
+
+Every comparison report also emits `PresentationInitializationMilliseconds`
+and `MountThroughLayoutMilliseconds`, and `Test-Performance.ps1` summarizes
+their medians in a separate diagnostic table. `MountMilliseconds` remains the
+inclusive, budgeted release metric with unchanged budgets; the split never
+passes or fails a run. Its purpose is attribution: first-process WPF
+presentation startup can move the inclusive mount median independently of
+renderer work (FW-013/014 campaign, December 4, 2026: identical-binary
+virtualized mount-through-layout varied −0.59% while the inclusive metric
+swung −12.87%, and a full-list identical-binary mount "regression" of +15.13%
+sat in presentation initialization). In cold-presentation mode no explicit
+prime runs, so presentation cost stays inside the through-layout figure; the
+native-island runner creates its source before the mount interval, so its
+through-layout figure equals its inclusive mount time. Each `*-process.json`
+records run `position` and `summary.json` records per-scenario `firstStarts`;
+an 8-sample identical-binary control balances four first starts per side.
+
 ## Investigating timing failures
 
 Retain the failing report and binary manifests. `./tools/Test-Performance.ps1 -IdenticalBinaryControl -IncludeLayoutEditors -Samples 7 -ReportOnly -OutputDirectory <new-directory>` executes identical candidate payloads at two

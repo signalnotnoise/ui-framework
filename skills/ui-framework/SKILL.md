@@ -39,9 +39,14 @@ Read [the composition recipe](references/composition.md) for a concrete componen
   verify the installed API before using it. Nonempty text overrides the hint,
   null restores automatic behavior and empty text suppresses it. Accessible
   names remain separate; WPF owns tooltip presentation and timing.
+- Reusable controls: in a source checkout read `docs/controls.md`. `UI.Tabs`,
+  `UI.Progress`/`ProgressIndeterminate`, `UI.Link`, `UI.Overlay` and `.TextAlign`
+  require 1.4.0 or later and are absent from 1.3.0; trees and menus stay on the
+  WPF native boundary.
 - Opacity/translation: read [animation guidance](references/animation.md) and,
   in the source checkout, `docs/animation.md`. These APIs require version 1.1.0 or later;
-  verify the consumer has them before using the example.
+  repeating playback (`RepeatCount`, `AutoReverse`, `Loop`/`Pulse`) requires 1.4.0.
+  Verify the consumer has them before using the example.
 
 ## Design the screen
 

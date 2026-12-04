@@ -44,6 +44,8 @@ public sealed record View(ViewKind Kind)
     public ButtonStyleKind ButtonAppearance { get; init; }
     public bool Enabled { get; init; } = true;
     public NavigationTransition Transition { get; init; } = NavigationTransition.FadeSlide;
+    public ProgressSpec? Progress { get; init; }
+    public ContentAlignment TextAlignment { get; init; } = ContentAlignment.Start;
     public ViewMotion? Motion { get; init; }
     public VectorIcon? Icon { get; init; }
     public View Opacity(double value) => WithMotion((Motion ?? ViewMotion.Default) with { Opacity = value });
@@ -55,6 +57,9 @@ public sealed record View(ViewKind Kind)
         motion.Validate();
         return this with { Motion = motion };
     }
+    /// <summary>Aligns text inside a Text or Link view; Align still places the frame itself.</summary>
+    public View TextAlign(ContentAlignment alignment) => Kind is ViewKind.Text or ViewKind.Link
+        ? this with { TextAlignment = alignment } : throw new InvalidOperationException("TextAlign applies only to text and link views.");
     public View Flex(double weight = 1) => this with { FlexWeight = Dimension(weight) };
     public View Align(ViewAlignment horizontal, ViewAlignment vertical = ViewAlignment.Stretch) => this with { Horizontal = horizontal, Vertical = vertical };
     public View ButtonStyle(ButtonStyleKind style) => this with { ButtonAppearance = style };

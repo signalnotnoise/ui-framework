@@ -119,6 +119,7 @@ try {
         for ($iteration = 0; $iteration -le $Samples; $iteration++) {
             $order = if ($iteration % 2 -eq 0) { @('baseline', 'candidate') } else { @('candidate', 'baseline') }
             foreach ($side in $order) {
+                $position = if ($side -eq $order[0]) { 1 } else { 2 }
                 $report = Join-Path $output "$scenario-$iteration-$side.json"
                 $log = Join-Path $output "$scenario-$iteration-$side.log"
                 Write-Output "$scenario / sample $iteration / $side"
@@ -161,7 +162,7 @@ try {
                     if (-not $completed) { throw "Benchmark exceeded 120 seconds: $scenario / $iteration / $side. See $log" }
                     if ($process.ExitCode -ne 0) { throw "Benchmark failed. See $log" }
                     [pscustomobject]@{
-                        scenario = $scenario; sample = $iteration; side = $side
+                        scenario = $scenario; sample = $iteration; side = $side; position = $position
                         wallSeconds = $elapsed.Elapsed.TotalSeconds
                         cpuSeconds = $process.TotalProcessorTime.TotalSeconds
                     } | ConvertTo-Json | Set-Content (Join-Path $output "$scenario-$iteration-$side-process.json")
@@ -194,7 +195,16 @@ try {
                         throw "Missing or invalid metric $metricName in $report"
                     }
                 }
-                if ($iteration -gt 0) { $runs.Add([pscustomobject]@{ scenario = $scenario; side = $side; sample = $iteration; result = $result }) }
+                foreach ($metricName in @('PresentationInitializationMilliseconds', 'MountThroughLayoutMilliseconds')) {
+                    $value = $result.$metricName
+                    if ($null -eq $value -or $value -isnot [ValueType] -or -not [double]::IsFinite([double]$value) -or $value -lt 0) {
+                        throw "Missing or invalid mount diagnostic $metricName in $report"
+                    }
+                }
+                if ([double]$result.MountThroughLayoutMilliseconds -gt [double]$result.MountMilliseconds) {
+                    throw "MountThroughLayoutMilliseconds exceeds inclusive MountMilliseconds in $report"
+                }
+                if ($iteration -gt 0) { $runs.Add([pscustomobject]@{ scenario = $scenario; side = $side; sample = $iteration; position = $position; result = $result }) }
             }
         }
     }
@@ -233,6 +243,31 @@ try {
             }
         }
     }
+    # Diagnostic-only decomposition of the inclusive mount interval. These never
+    # enter $comparisons, so they cannot pass or fail a budget; they exist so a
+    # future mount regression shows whether time went to presentation startup.
+    $diagnosticMetrics = @('PresentationInitializationMilliseconds', 'MountThroughLayoutMilliseconds')
+    $mountDiagnostics = foreach ($scenario in $scenarios.Keys) {
+        foreach ($metric in $diagnosticMetrics) {
+            $left = @($runs | Where-Object { $_.scenario -eq $scenario -and $_.side -eq 'baseline' } | ForEach-Object { [double]$_.result.$metric })
+            $right = @($runs | Where-Object { $_.scenario -eq $scenario -and $_.side -eq 'candidate' } | ForEach-Object { [double]$_.result.$metric })
+            $reference = Median $left; $current = Median $right
+            $change = if ($reference -eq 0) { if ($current -eq 0) { 0 } else { $null } } else { 100 * ($current / $reference - 1) }
+            [pscustomobject]@{
+                scenario = $scenario; metric = $metric; baselineMedian = $reference; candidateMedian = $current
+                changePercent = $change
+                baselineMin = ($left | Measure-Object -Minimum).Minimum; baselineMax = ($left | Measure-Object -Maximum).Maximum
+                candidateMin = ($right | Measure-Object -Minimum).Minimum; candidateMax = ($right | Measure-Object -Maximum).Maximum
+            }
+        }
+    }
+    $firstStarts = [ordered]@{}
+    foreach ($scenario in $scenarios.Keys) {
+        $firstStarts[$scenario] = [ordered]@{
+            baseline = @($runs | Where-Object { $_.scenario -eq $scenario -and $_.side -eq 'baseline' -and $_.position -eq 1 }).Count
+            candidate = @($runs | Where-Object { $_.scenario -eq $scenario -and $_.side -eq 'candidate' -and $_.position -eq 1 }).Count
+        }
+    }
     $summary = [ordered]@{
         schemaVersion = 1; timeUtc = [DateTime]::UtcNow.ToString('o'); baselineRevision = $baselineCommit
         candidateRevision = (& git rev-parse HEAD).Trim(); candidateDirty = [bool](& git status --porcelain)
@@ -251,6 +286,7 @@ try {
         budgetPolicy = $budget
         runtimeVersions = @($runs.result.Runtime | Sort-Object -Unique)
         passed = @($comparisons | Where-Object regression).Count -eq 0; comparisons = @($comparisons)
+        mountDiagnostics = @($mountDiagnostics); firstStarts = $firstStarts
     }
     $summary | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $output 'summary.json')
     $heading = if ($PresentationPrimingComparison) { '# Experimental presentation cache priming' } elseif ($IdenticalBinaryControl) { '# Identical binary measurement control' } else { '# Paired rendering performance' }
@@ -260,6 +296,12 @@ try {
         $changeText = if ($null -eq $item.changePercent) { 'new work from zero' } else { '{0:N2}%' -f $item.changePercent }
         $resultText = if ($item.regression) { 'REGRESSION' } else { 'within budget' }
         $lines += '| {0} | {1} | {2:N2} | {3:N2} | {4} | {5} |' -f $item.scenario, $item.metric, $item.baselineMedian, $item.candidateMedian, $changeText, $resultText
+    }
+    $lines += @('', 'Mount timing decomposition (diagnostic only; not budgeted, never release-gating):', '',
+        '| Scenario | Metric | Baseline median | Candidate median | Change |', '| --- | --- | ---: | ---: | ---: |')
+    foreach ($item in $mountDiagnostics) {
+        $changeText = if ($null -eq $item.changePercent) { 'new work from zero' } else { '{0:N2}%' -f $item.changePercent }
+        $lines += '| {0} | {1} | {2:N2} | {3:N2} | {4} |' -f $item.scenario, $item.metric, $item.baselineMedian, $item.candidateMedian, $changeText
     }
     $lines | Set-Content -LiteralPath (Join-Path $output 'summary.md')
     Write-Output "Comparison saved to $output"

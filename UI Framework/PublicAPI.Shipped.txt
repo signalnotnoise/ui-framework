@@ -8,10 +8,14 @@ UI_Framework.AnimationProperties.Opacity = 1 -> UI_Framework.AnimationProperties
 UI_Framework.AnimationProperties.Translation = 2 -> UI_Framework.AnimationProperties
 UI_Framework.AnimationSpec
 UI_Framework.AnimationSpec.AnimationSpec(System.TimeSpan Duration, UI_Framework.AnimationEasing Easing = UI_Framework.AnimationEasing.EaseOut) -> void
+UI_Framework.AnimationSpec.AutoReverse.get -> bool
+UI_Framework.AnimationSpec.AutoReverse.init -> void
 UI_Framework.AnimationSpec.Duration.get -> System.TimeSpan
 UI_Framework.AnimationSpec.Duration.init -> void
 UI_Framework.AnimationSpec.Easing.get -> UI_Framework.AnimationEasing
 UI_Framework.AnimationSpec.Easing.init -> void
+UI_Framework.AnimationSpec.RepeatCount.get -> int
+UI_Framework.AnimationSpec.RepeatCount.init -> void
 UI_Framework.Binding<T>
 UI_Framework.Binding<T>.Binding(System.Func<T>! get, System.Action<T>! set) -> void
 UI_Framework.Binding<T>.Select<TValue>(System.Func<T, TValue>! get, System.Func<T, TValue, T>! set) -> UI_Framework.Binding<TValue>!
@@ -27,6 +31,10 @@ UI_Framework.Computed<T>
 UI_Framework.Computed<T>.Changed -> System.Action?
 UI_Framework.Computed<T>.Computed(System.Func<T>! get, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> void
 UI_Framework.Computed<T>.Value.get -> T
+UI_Framework.ContentAlignment
+UI_Framework.ContentAlignment.Center = 1 -> UI_Framework.ContentAlignment
+UI_Framework.ContentAlignment.End = 2 -> UI_Framework.ContentAlignment
+UI_Framework.ContentAlignment.Start = 0 -> UI_Framework.ContentAlignment
 UI_Framework.IState
 UI_Framework.IState.Changed -> System.Action?
 UI_Framework.IconTokens
@@ -62,6 +70,14 @@ UI_Framework.ObservableState.NotifyChanged() -> void
 UI_Framework.ObservableState.ObservableState() -> void
 UI_Framework.ObservableState.Read() -> void
 UI_Framework.ObservableState.VerifyAccess() -> void
+UI_Framework.ProgressSpec
+UI_Framework.ProgressSpec.IsIndeterminate.get -> bool
+UI_Framework.ProgressSpec.IsIndeterminate.init -> void
+UI_Framework.ProgressSpec.Maximum.get -> double
+UI_Framework.ProgressSpec.Maximum.init -> void
+UI_Framework.ProgressSpec.ProgressSpec(double Value, double Maximum = 1, bool IsIndeterminate = false) -> void
+UI_Framework.ProgressSpec.Value.get -> double
+UI_Framework.ProgressSpec.Value.init -> void
 UI_Framework.RadiusTokens
 UI_Framework.RadiusTokens.Large.get -> double
 UI_Framework.RadiusTokens.Large.init -> void
@@ -121,6 +137,12 @@ UI_Framework.StateList<T>.StateList() -> void
 UI_Framework.StateList<T>.StateList(System.Collections.Generic.IEnumerable<T>! initial) -> void
 UI_Framework.StateList<T>.this[int index].get -> T
 UI_Framework.StateList<T>.this[int index].set -> void
+UI_Framework.TabPage
+UI_Framework.TabPage.Content.get -> UI_Framework.View!
+UI_Framework.TabPage.Content.init -> void
+UI_Framework.TabPage.TabPage(string! Title, UI_Framework.View! Content) -> void
+UI_Framework.TabPage.Title.get -> string!
+UI_Framework.TabPage.Title.init -> void
 UI_Framework.ThemeTokens
 UI_Framework.ThemeTokens.Accent.get -> string!
 UI_Framework.ThemeTokens.Accent.init -> void
@@ -252,6 +274,8 @@ UI_Framework.View.Options.init -> void
 UI_Framework.View.Padding(double value) -> UI_Framework.View!
 UI_Framework.View.PlatformContent.get -> object?
 UI_Framework.View.PlatformContent.init -> void
+UI_Framework.View.Progress.get -> UI_Framework.ProgressSpec?
+UI_Framework.View.Progress.init -> void
 UI_Framework.View.Radius.get -> double
 UI_Framework.View.Radius.init -> void
 UI_Framework.View.ReadChecked.get -> System.Func<bool>?
@@ -269,6 +293,9 @@ UI_Framework.View.SelectionChanged.init -> void
 UI_Framework.View.Spacing(double value) -> UI_Framework.View!
 UI_Framework.View.SplitLayout.get -> UI_Framework.SplitPaneLayout?
 UI_Framework.View.SplitLayout.init -> void
+UI_Framework.View.TextAlign(UI_Framework.ContentAlignment alignment) -> UI_Framework.View!
+UI_Framework.View.TextAlignment.get -> UI_Framework.ContentAlignment
+UI_Framework.View.TextAlignment.init -> void
 UI_Framework.View.TextSize.get -> double
 UI_Framework.View.TextSize.init -> void
 UI_Framework.View.ToggleChanged.get -> System.Action<bool>?
@@ -299,12 +326,16 @@ UI_Framework.ViewKind.FlexColumn = 16 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.FlexRow = 9 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.HStack = 4 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Icon = 18 -> UI_Framework.ViewKind
+UI_Framework.ViewKind.Link = 20 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Navigation = 11 -> UI_Framework.ViewKind
+UI_Framework.ViewKind.Overlay = 22 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.PasswordField = 13 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Picker = 14 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Platform = 15 -> UI_Framework.ViewKind
+UI_Framework.ViewKind.Progress = 19 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Scroll = 7 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.SplitPane = 17 -> UI_Framework.ViewKind
+UI_Framework.ViewKind.Tabs = 21 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Text = 0 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.TextEditor = 12 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.TextField = 2 -> UI_Framework.ViewKind
@@ -329,6 +360,9 @@ UI_Framework.ViewSession.Dispose() -> void
 UI_Framework.ViewSession.Invalidated -> System.Action?
 UI_Framework.ViewSession.ViewSession(System.Func<UI_Framework.View!>! body) -> void
 abstract UI_Framework.Component.Body() -> UI_Framework.View!
+const UI_Framework.AnimationSpec.RepeatForever = -1 -> int
+static UI_Framework.AnimationSpec.Loop(System.TimeSpan duration, UI_Framework.AnimationEasing easing = UI_Framework.AnimationEasing.EaseOut, bool autoReverse = true) -> UI_Framework.AnimationSpec!
+static UI_Framework.AnimationSpec.Pulse(System.TimeSpan cycle, UI_Framework.AnimationEasing easing = UI_Framework.AnimationEasing.EaseOut) -> UI_Framework.AnimationSpec!
 static UI_Framework.IconTokens.Default.get -> UI_Framework.IconTokens!
 static UI_Framework.RadiusTokens.Default.get -> UI_Framework.RadiusTokens!
 static UI_Framework.SpacingTokens.Default.get -> UI_Framework.SpacingTokens!
@@ -343,14 +377,20 @@ static UI_Framework.UI.FlexRow(params UI_Framework.View![]! children) -> UI_Fram
 static UI_Framework.UI.HStack(params UI_Framework.View![]! children) -> UI_Framework.View!
 static UI_Framework.UI.Icon(UI_Framework.VectorIcon! icon, double size = 16) -> UI_Framework.View!
 static UI_Framework.UI.IconButton(UI_Framework.VectorIcon! icon, string! accessibleName, System.Action! click) -> UI_Framework.View!
+static UI_Framework.UI.Link(string! text, System.Action! click) -> UI_Framework.View!
 static UI_Framework.UI.Navigation<TRoute>(UI_Framework.NavigationStack<TRoute>! history, System.Func<TRoute, UI_Framework.View!>! screen, UI_Framework.NavigationTransition transition = UI_Framework.NavigationTransition.FadeSlide) -> UI_Framework.View!
+static UI_Framework.UI.Overlay(params UI_Framework.View![]! children) -> UI_Framework.View!
 static UI_Framework.UI.PasswordField(UI_Framework.Binding<string!>! value) -> UI_Framework.View!
 static UI_Framework.UI.PasswordField(UI_Framework.State<string!>! value) -> UI_Framework.View!
 static UI_Framework.UI.Picker(System.Collections.Generic.IReadOnlyList<string!>! options, UI_Framework.Binding<int>! selectedIndex) -> UI_Framework.View!
 static UI_Framework.UI.Picker(System.Collections.Generic.IReadOnlyList<string!>! options, UI_Framework.State<int>! selectedIndex) -> UI_Framework.View!
+static UI_Framework.UI.Progress(double value, double maximum = 1) -> UI_Framework.View!
+static UI_Framework.UI.ProgressIndeterminate() -> UI_Framework.View!
 static UI_Framework.UI.Scroll(UI_Framework.View! content) -> UI_Framework.View!
 static UI_Framework.UI.SplitPane(UI_Framework.View! first, UI_Framework.View! second, UI_Framework.Binding<double>! firstExtent, UI_Framework.SplitAxis axis = UI_Framework.SplitAxis.Horizontal, double minimumFirst = 100, double minimumSecond = 100, bool firstCollapsed = false) -> UI_Framework.View!
 static UI_Framework.UI.SplitPane(UI_Framework.View! first, UI_Framework.View! second, UI_Framework.State<double>! firstExtent, UI_Framework.SplitAxis axis = UI_Framework.SplitAxis.Horizontal, double minimumFirst = 100, double minimumSecond = 100, bool firstCollapsed = false) -> UI_Framework.View!
+static UI_Framework.UI.Tabs(System.Collections.Generic.IReadOnlyList<UI_Framework.TabPage!>! pages, UI_Framework.Binding<int>! selectedIndex) -> UI_Framework.View!
+static UI_Framework.UI.Tabs(System.Collections.Generic.IReadOnlyList<UI_Framework.TabPage!>! pages, UI_Framework.State<int>! selectedIndex) -> UI_Framework.View!
 static UI_Framework.UI.Text(string! text) -> UI_Framework.View!
 static UI_Framework.UI.TextEditor(UI_Framework.Binding<string!>! value) -> UI_Framework.View!
 static UI_Framework.UI.TextEditor(UI_Framework.State<string!>! value) -> UI_Framework.View!

@@ -12,6 +12,10 @@ part of this tested support claim.
 ## Supported surface
 
 Source-only additions are recorded in `PublicAPI.Unshipped.txt` until released.
+Version 1.4.0 adds [reusable controls](controls.md) (Tabs, Progress, Link,
+Overlay, text content alignment) and [repeating animation playback](animation.md#repeating-playback-fw-014);
+both are additive and not available in published 1.3.0. Trees and menus remain
+native interop, and existing one-shot animation specs keep their behavior.
 Version 1.3.0 / FW-040's [button tooltip contract](tooltips.md) is additive and not available in
 published 1.2.0. Its text override does not change accessible names or native
 tooltip presentation policy.

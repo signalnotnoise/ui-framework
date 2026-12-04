@@ -19,6 +19,9 @@ public sealed class ViewValidationTests
                 ViewKind.Navigation => new View(kind) { Children = [UI.Text("screen").Id("screen")] },
                 ViewKind.VirtualList => UI.VirtualList([UI.Text("row").Id("row")], 100),
                 ViewKind.SplitPane => UI.SplitPane(UI.Text("first"), UI.Text("second"), new State<double>(100)),
+                ViewKind.Progress => UI.Progress(.5),
+                ViewKind.Link => UI.Link("link", () => { }),
+                ViewKind.Tabs => UI.Tabs([new("Page", UI.Text("page"))], new State<int>(0)),
                 _ => new View(kind)
             };
             using var host = new ViewHost(() => view);
@@ -32,6 +35,11 @@ public sealed class ViewValidationTests
         foreach (var appearance in Enum.GetValues<ButtonStyleKind>())
         {
             using var host = new ViewHost(() => UI.Button("appearance", () => { }).ButtonStyle(appearance));
+            Assert.IsNotNull(host.Content);
+        }
+        foreach (var alignment in Enum.GetValues<ContentAlignment>())
+        {
+            using var host = new ViewHost(() => UI.Text("content alignment").TextAlign(alignment));
             Assert.IsNotNull(host.Content);
         }
         foreach (var transition in Enum.GetValues<NavigationTransition>())
@@ -58,6 +66,7 @@ public sealed class ViewValidationTests
                 UI.Text("invalid") with { Horizontal = (ViewAlignment)value },
                 UI.Text("invalid") with { Vertical = (ViewAlignment)value },
                 UI.Text("invalid") with { ButtonAppearance = (ButtonStyleKind)value },
+                UI.Text("invalid") with { TextAlignment = (ContentAlignment)value },
                 UI.Text("invalid") with { Transition = (NavigationTransition)value }
             ];
             foreach (var child in invalid)

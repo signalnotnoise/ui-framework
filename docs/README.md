@@ -15,7 +15,9 @@ The framework is a C# class library with a WPF renderer. This index describes th
 | [Version 1.0.0 release](releases/1.0.0.md) | Published version, exact source, hosted gates and public installation. |
 | [Version 1.2.0 release](releases/1.2.0.md) | Icons and shared tokens: validation and publication status. |
 | [Version 1.1.0 release](releases/1.1.0.md) | Animation release status, exact-candidate validation and publication. |
-| [Opacity and translation](animation.md) | Destination-based animation, interruption, reduced motion and lifecycle. |
+| [Opacity and translation](animation.md) | Destination-based animation, repeating playback, interruption, reduced motion and lifecycle. |
+| [Reusable controls](controls.md) | Tabs, progress, links, overlay layout and text alignment; trees/menus stay native. |
+| [Version 1.4.0 release](releases/1.4.0.md) | Reusable controls and repeating playback: candidate status, validation and publication. |
 | [Independent package workspace](../samples/PackageWorkspace/README.md) | NuGet-only setup, startup/shutdown and source/binary upgrades. |
 | [Release checklist](releasing.md) | Release status, validation and owner decisions. |
 | [September 24 publication status](publication-status-2026-09-24.md) | Historical source and package gate that first captured the editor timeout. |

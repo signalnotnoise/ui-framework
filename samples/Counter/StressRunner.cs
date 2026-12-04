@@ -24,12 +24,15 @@ internal static class StressRunner
         var mountAllocation = GC.GetAllocatedBytesForCurrentThread();
         var mountWatch = Stopwatch.StartNew();
         var presentationInitialized = !args.Contains("--cold-presentation");
+        var presentationMilliseconds = 0d;
         if (!presentationInitialized && args.Contains("--prime-presentation"))
             throw new ArgumentException("Choose initialized or cold presentation, not both.", nameof(args));
         if (presentationInitialized)
         {
             phases?.Begin("presentation-prime", -1);
+            var presentationStart = mountWatch.Elapsed;
             ComparisonPresentation.Initialize();
+            presentationMilliseconds = (mountWatch.Elapsed - presentationStart).TotalMilliseconds;
             phases?.End();
             phases?.CaptureDpiCache("after-prime");
         }
@@ -76,6 +79,10 @@ internal static class StressRunner
             PresentationProtocol = "process-dpi-initialization-v2",
             Scenario = args.Contains("--themed") ? "themed-full-list" : model.Virtualized.Value ? "virtualized" : "full-list",
             MountMilliseconds = mountWatch.Elapsed.TotalMilliseconds, MountAllocatedBytes = mountBytes, MountBodyBuilds = mountBuilds,
+            // Diagnostic split of the inclusive mount interval: in cold mode no explicit
+            // presentation segment runs, so that cost stays in MountThroughLayoutMilliseconds.
+            PresentationInitializationMilliseconds = presentationMilliseconds,
+            MountThroughLayoutMilliseconds = mountWatch.Elapsed.TotalMilliseconds - presentationMilliseconds,
             Mode = args.Contains("--reference") ? "unfiltered observation, memo disabled" : "selective observation, memo enabled",
             Rows = 1000, MixedOperations = 50, Milliseconds = watch.Elapsed.TotalMilliseconds,
             BodyBuilds = model.Counters.Builds - before,

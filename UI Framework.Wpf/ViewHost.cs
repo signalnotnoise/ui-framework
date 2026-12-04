@@ -102,9 +102,11 @@ public sealed class ViewHost : ContentControl, IDisposable
         if (view.Kind is not (ViewKind.Text or ViewKind.Button or ViewKind.TextField or ViewKind.VStack
                 or ViewKind.HStack or ViewKind.Component or ViewKind.Toggle or ViewKind.Scroll
                 or ViewKind.VirtualList or ViewKind.FlexRow or ViewKind.AdaptiveGrid or ViewKind.Navigation
-                or ViewKind.TextEditor or ViewKind.PasswordField or ViewKind.Picker or ViewKind.Platform or ViewKind.FlexColumn or ViewKind.SplitPane or ViewKind.Icon)
+                or ViewKind.TextEditor or ViewKind.PasswordField or ViewKind.Picker or ViewKind.Platform or ViewKind.FlexColumn or ViewKind.SplitPane or ViewKind.Icon
+                or ViewKind.Progress or ViewKind.Link or ViewKind.Tabs or ViewKind.Overlay)
             || view.Horizontal is not (ViewAlignment.Stretch or ViewAlignment.Start or ViewAlignment.Center or ViewAlignment.End)
             || view.Vertical is not (ViewAlignment.Stretch or ViewAlignment.Start or ViewAlignment.Center or ViewAlignment.End)
+            || view.TextAlignment is not (ContentAlignment.Start or ContentAlignment.Center or ContentAlignment.End)
             || view.ButtonAppearance is not (ButtonStyleKind.Secondary or ButtonStyleKind.Primary or ButtonStyleKind.Quiet)
             || view.Transition is not (NavigationTransition.None or NavigationTransition.FadeSlide))
             throw new InvalidOperationException("View contains an unknown kind, alignment, appearance or transition.");
@@ -135,8 +137,15 @@ public sealed class ViewHost : ContentControl, IDisposable
         if (view.Kind != ViewKind.Platform && view.PlatformContent is not null)
             throw new InvalidOperationException("Platform content requires a Platform view.");
         if (view.Kind is not (ViewKind.VStack or ViewKind.HStack or ViewKind.FlexRow or ViewKind.FlexColumn or ViewKind.SplitPane or ViewKind.AdaptiveGrid
-            or ViewKind.Scroll or ViewKind.Navigation or ViewKind.VirtualList) && view.Children.Count != 0)
+            or ViewKind.Scroll or ViewKind.Navigation or ViewKind.VirtualList or ViewKind.Tabs or ViewKind.Overlay) && view.Children.Count != 0)
             throw new InvalidOperationException("This view kind does not accept declarative children.");
+        if (view.Kind == ViewKind.Progress && view.Progress is not { IsValid: true })
+            throw new InvalidOperationException("Progress requires a finite positive maximum and a value within [0, maximum].");
+        if (view.Kind != ViewKind.Progress && view.Progress is not null)
+            throw new InvalidOperationException("Progress state requires a Progress view.");
+        if (view.Kind == ViewKind.Tabs && (view.Children.Count == 0 || view.Children.Count != view.Options.Count
+            || view.Options.Any(title => title is null)))
+            throw new InvalidOperationException("Tabs requires one non-null title per page and at least one page.");
         if (view.Kind == ViewKind.Platform && (view.PlatformContent is not NativeViewDescriptor || view.Children.Count != 0))
             throw new InvalidOperationException("Use WpfUI.Native<T>() without declarative children for a native WPF island.");
         if (view.Kind == ViewKind.Navigation && (view.Children.Count == 0 || view.Children.Any(child => string.IsNullOrEmpty(child.Key))))
@@ -232,6 +241,18 @@ public sealed class ViewHost : ContentControl, IDisposable
                 case IconElement icon:
                     icon.Update(view.Icon!, view.TextSize);
                     break;
+                case LinkElement link:
+                    link.Update(view.Content, view.TextSize, view.TextAlignment);
+                    break;
+                case ProgressBar progress:
+                    var progressSpec = view.Progress!;
+                    if (!progress.Maximum.Equals(progressSpec.Maximum)) progress.Maximum = progressSpec.Maximum;
+                    if (progress.IsIndeterminate != progressSpec.IsIndeterminate) progress.IsIndeterminate = progressSpec.IsIndeterminate;
+                    if (!progress.Value.Equals(progressSpec.Value)) progress.Value = progressSpec.Value;
+                    break;
+                case TabControl tabs:
+                    PatchTabs(node, view, tabs);
+                    break;
                 case NavigationSurface navigation:
                     navigation.Update(view.Children, view.Transition);
                     break;
@@ -248,6 +269,13 @@ public sealed class ViewHost : ContentControl, IDisposable
                 case TextBlock text:
                     if (text.Text != view.Content) text.Text = view.Content;
                     if (!text.FontSize.Equals(view.TextSize)) text.FontSize = view.TextSize;
+                    var textAlignment = view.TextAlignment switch
+                    {
+                        ContentAlignment.Center => System.Windows.TextAlignment.Center,
+                        ContentAlignment.End => System.Windows.TextAlignment.Right,
+                        _ => System.Windows.TextAlignment.Left
+                    };
+                    if (text.TextAlignment != textAlignment) text.TextAlignment = textAlignment;
                     break;
                 case Button button:
                     // Content is object-valued: equal labels can be distinct string instances.
@@ -315,7 +343,7 @@ public sealed class ViewHost : ContentControl, IDisposable
                 case Panel panel:
                     if (panel is SplitPanePanel splitPanel) splitPanel.Update(view.SplitLayout!);
                     else if (panel is FlexColumnPanel column) column.Update(view.Children, view.Gap);
-                    else if (panel is Grid grid)
+                    else if (panel is Grid grid && view.Kind == ViewKind.FlexRow)
                     {
                         grid.ColumnDefinitions.Clear();
                         foreach (var child in view.Children)
@@ -348,7 +376,7 @@ public sealed class ViewHost : ContentControl, IDisposable
                         for (var i = 0; i < old.Count; i++)
                         {
                             Patch(old[i], view.Children[i], node.RestoredChild(view.Children[i], i));
-                            SetChildLayout(panel, old[i].Element, i, old.Count, view.Gap);
+                            SetChildLayout(panel, old[i].Element, i, old.Count, view.Gap, view.Kind);
                         }
                         break;
                     }
@@ -399,7 +427,7 @@ public sealed class ViewHost : ContentControl, IDisposable
                                     panel.Children.Insert(i, element);
                                 }
                             }
-                            SetChildLayout(panel, element, i, next.Count, view.Gap);
+                            SetChildLayout(panel, element, i, next.Count, view.Gap, view.Kind);
                         }
                         node.Children = next;
                     }
@@ -438,11 +466,75 @@ public sealed class ViewHost : ContentControl, IDisposable
         }
     }
 
-    private static void SetChildLayout(Panel panel, FrameworkElement element, int index, int count, double gap)
+    private static void PatchTabs(Node node, View view, TabControl tabs)
+    {
+        var old = node.Children;
+        var keyed = old.Where(child => child.View.Key != null).ToDictionary(child => child.View.Key!);
+        var next = new List<Node>(view.Children.Count);
+        Node[] removed = [];
+        try
+        {
+            for (var i = 0; i < view.Children.Count; i++)
+            {
+                var child = view.Children[i];
+                Node? match = child.Key is { } key ? keyed.GetValueOrDefault(key)
+                    : i < old.Count && old[i].View.Key is null ? old[i] : null;
+                next.Add(Patch(match, child, node.RestoredChild(child, i)));
+            }
+            // Commit the child list before running removed-page cleanup callbacks so a
+            // throwing Dispose cannot strand newly mounted pages outside the tree the
+            // host's fault cleanup traverses; the catch below also releases them.
+            removed = old.Except(next).ToArray();
+            node.Children = next;
+            foreach (var child in removed) child.Detach();
+            foreach (var child in removed) child.Dispose();
+        // A page element has one logical parent, so detach contents before reassigning
+        // items whenever the page structure changed; titles alone patch in place.
+        var structureMatches = tabs.Items.Count == next.Count;
+        for (var i = 0; structureMatches && i < next.Count; i++)
+            structureMatches = tabs.Items[i] is TabItem existing && ReferenceEquals(existing.Content, next[i].Element);
+        node.Updating = true;
+        try
+        {
+            if (!structureMatches)
+            {
+                foreach (TabItem item in tabs.Items) item.Content = null;
+                while (tabs.Items.Count > next.Count) tabs.Items.RemoveAt(tabs.Items.Count - 1);
+                while (tabs.Items.Count < next.Count) tabs.Items.Add(new TabItem());
+                for (var i = 0; i < next.Count; i++) ((TabItem)tabs.Items[i]).Content = next[i].Element;
+            }
+            for (var i = 0; i < next.Count; i++)
+            {
+                var item = (TabItem)tabs.Items[i];
+                if (!Equals(item.Header, view.Options[i])) item.Header = view.Options[i];
+            }
+            var selectedIndex = view.SelectedIndex >= 0 && view.SelectedIndex < next.Count ? view.SelectedIndex : -1;
+            if (tabs.SelectedIndex != selectedIndex) tabs.SelectedIndex = selectedIndex;
+        }
+        finally { node.Updating = false; }
+        }
+        catch (Exception error)
+        {
+            // Node disposal is guarded, so pages also reached by host fault cleanup
+            // release exactly once; retained old pages stay with that cleanup. Removed
+            // pages after a throwing one are outside node.Children, so release them here.
+            List<Exception>? errors = null;
+            foreach (var added in next.Except(old).Concat(removed)) added.Detach();
+            foreach (var added in next.Except(old).Concat(removed))
+            {
+                try { added.Dispose(); }
+                catch (Exception cleanupError) { (errors ??= [error]).Add(cleanupError); }
+            }
+            if (errors is not null) throw new AggregateException("Tab page patch and cleanup failed.", errors);
+            throw;
+        }
+    }
+
+    private static void SetChildLayout(Panel panel, FrameworkElement element, int index, int count, double gap, ViewKind kind)
     {
         if (panel is SplitPanePanel split) split.ArrangeChild(element, index);
         else if (panel is FlexColumnPanel) { if (Grid.GetRow(element) != index * 2) Grid.SetRow(element, index * 2); }
-        else if (panel is Grid && Grid.GetColumn(element) != index * 2) Grid.SetColumn(element, index * 2);
+        else if (panel is Grid && kind == ViewKind.FlexRow && Grid.GetColumn(element) != index * 2) Grid.SetColumn(element, index * 2);
         var margin = panel is AdaptivePanel or Grid ? new Thickness(0) : panel is StackPanel { Orientation: Orientation.Vertical }
             ? new Thickness(0, 0, 0, index < count - 1 ? gap : 0)
             : new Thickness(0, 0, index < count - 1 ? gap : 0, 0);

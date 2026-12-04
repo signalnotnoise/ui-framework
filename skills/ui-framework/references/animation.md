@@ -31,6 +31,13 @@ private static View Feedback(bool saved) => UI.Text("Saved")
         feedbackMotion);
 ```
 
+Repeating playback requires **1.4.0 or later**: `AnimationSpec.RepeatCount`
+(including `RepeatForever`), `AutoReverse`, and `Loop`/`Pulse` factories. A
+loop alternates between the previous and current destinations; for a status
+pulse, drive opacity from active state, for example
+`.Opacity(active ? .85 : 0).Animate(AnimationProperties.Opacity, active ? AnimationSpec.Pulse(TimeSpan.FromSeconds(1.7)) : null)`.
+Existing one-shot specs are unchanged.
+
 These types are in `UI_Framework`. State contains the destination. Do not create
 a timer that repeatedly writes interpolated values to State or rebuilds Body.
 WPF owns native clocks; the core stores immutable descriptions. Avoid animating
@@ -44,8 +51,10 @@ removing a property from the mask settles affected properties immediately.
 ## Preserve behavior and ownership
 
 - First mount, unloaded updates and virtual-row restoration apply destinations
-  immediately. There is no entry replay. Removal disposes immediately; no exit
-  retention, springs, loops, sequences or completion callbacks are supplied.
+  immediately. There is no one-shot entry replay; explicitly looping specs are
+  ambient once loaded and resume after unload/reload. Removal disposes
+  immediately; no exit retention, springs, sequences or completion callbacks
+  are supplied.
 - Unchanged targets do not restart clocks, including when duration/easing changes.
   New timing applies to the next target change. Interruption starts at the current
   displayed value, preserving position rather than velocity.
@@ -61,7 +70,8 @@ removing a property from the mask settles affected properties immediately.
 
 At the application's WPF boundary, `AnimationSettings.SetIsEnabled(host, false)`
 inherits through descendants and immediately settles active property animations.
-Re-enabling permits future changes, without replay. The public renderer also
+Re-enabling permits future changes without replaying one-shots; an in-effect
+loop resumes. The public renderer also
 honors Windows `SystemParameters.ClientAreaAnimation`; do not change the user's
 OS preference to force an effect. Existing navigation still has its separate
 `NavigationTransition.None` switch and Windows preference check.

@@ -2,9 +2,9 @@
 
 [Source repository](https://github.com/signalnotnoise/ui-framework)
 
-**1.3.0 · Windows renderer · .NET 10**
+**1.4.0 · Windows renderer · .NET 10**
 
-V1 preserves the supported source, binary and behavioral contracts within the major version; see the [API contract](docs/api-contract.md). Licensed under [MIT](LICENSE). Version 1.3.0 adds independent button tooltips and compact icon-button styling guidance. Published November 21, 2026; see the [1.3.0 release status](docs/releases/1.3.0.md), [release checklist](docs/releasing.md), and [changelog](CHANGELOG.md).
+V1 preserves the supported source, binary and behavioral contracts within the major version; see the [API contract](docs/api-contract.md). Licensed under [MIT](LICENSE). Version 1.4.0 adds reusable Tabs, Progress and Link controls with Overlay layout and text alignment, plus repeating animation playback (repeat/auto-reverse pulses and loops). See the [1.4.0 release status](docs/releases/1.4.0.md), [release checklist](docs/releasing.md), and [changelog](CHANGELOG.md).
 
 A small SwiftUI-inspired C# UI framework. The core is a .NET class library; the first backend renders WPF controls on Windows. The runtime requires no XAML or third-party packages. Tests use MSTest.
 

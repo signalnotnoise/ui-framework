@@ -32,7 +32,7 @@ def api_reference(root):
         types = sorted((line for line in lines if " " not in line and "(" not in line), key=len, reverse=True)
         groups = defaultdict(list)
         for line in lines:
-            declaration = re.sub(r"^(?:(?:static|readonly|abstract|virtual|override|sealed) )+", "", line)
+            declaration = re.sub(r"^(?:(?:static|readonly|abstract|virtual|override|sealed|const) )+", "", line)
             owner = next((name for name in types if declaration == name or declaration.startswith(name + ".")), None)
             if owner is None:
                 raise ValueError(f"Unrecognized API owner in {path}: {line}")

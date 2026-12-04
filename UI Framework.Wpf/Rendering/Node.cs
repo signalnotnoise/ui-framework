@@ -76,12 +76,47 @@ internal sealed class Node : IDisposable
             ViewKind.FlexColumn => new FlexColumnPanel(),
             ViewKind.SplitPane => new SplitPanePanel(),
             ViewKind.AdaptiveGrid => new AdaptivePanel(),
+            ViewKind.Progress => new ProgressBar { Minimum = 0 },
+            ViewKind.Link => new LinkElement(),
+            ViewKind.Tabs => new TabControl(),
+            ViewKind.Overlay => new Grid(),
             ViewKind.Navigation => new NavigationSurface(snapshot?.Navigation),
             _ => throw new ArgumentOutOfRangeException(nameof(view))
         };
         Frame = new Border { Child = Control };
         if (view.Key is not null) Frame.SetValue(FocusIdentity.KeyProperty, view.Key);
         if (Control is Button button) button.Click += (_, _) => { if (!detached) View.Click?.Invoke(); };
+        if (Control is LinkElement link) link.Activated += (_, _) => { if (!detached) View.Click?.Invoke(); };
+        if (Control is TabControl tabs)
+        {
+            // TabControl auto-selects a first page during native initialization when the
+            // logical selection is empty. Suppress that until presentation settles so an
+            // out-of-range binding stays untouched, then let user selection flow.
+            var tabsPresented = false;
+            tabs.Loaded += (_, _) => tabs.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+            {
+                if (!detached) tabsPresented = true;
+            }));
+            tabs.SelectionChanged += (_, args) =>
+            {
+            // SelectionChanged bubbles: only this tab control's own selection is ours.
+            if (Updating || detached || !ReferenceEquals(args.OriginalSource, tabs)) return;
+            var desired = View.SelectedIndex >= 0 && View.SelectedIndex < tabs.Items.Count ? View.SelectedIndex : -1;
+            if (!tabsPresented && desired == -1 && tabs.SelectedIndex != -1)
+            {
+                Updating = true;
+                try { tabs.SelectedIndex = -1; }
+                finally { Updating = false; }
+                return;
+            }
+            View.SelectionChanged?.Invoke(tabs.SelectedIndex);
+            if (View.ReadSelectedIndex is not { } readTabs) return;
+            var acceptedTabs = readTabs();
+            Updating = true;
+            try { tabs.SelectedIndex = acceptedTabs >= 0 && acceptedTabs < tabs.Items.Count ? acceptedTabs : -1; }
+            finally { Updating = false; }
+            };
+        }
         if (Control is TextBox input) input.TextChanged += (_, _) =>
         {
             if (Updating || detached) return;

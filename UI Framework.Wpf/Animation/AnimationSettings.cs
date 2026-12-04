@@ -14,6 +14,9 @@ public static class AnimationSettings
 
     private static void Changed(DependencyObject element, DependencyPropertyChangedEventArgs args)
     {
+        // Disabling settles at the destination; re-enabling resumes only ambient loops,
+        // never replays a one-shot transition.
         if (!(bool)args.NewValue) NodeAnimation.GetController(element)?.Settle();
+        else NodeAnimation.GetController(element)?.ResumeLoops();
     }
 }

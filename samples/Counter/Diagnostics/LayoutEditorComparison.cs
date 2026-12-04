@@ -55,14 +55,17 @@ internal static class LayoutEditorComparison
         phases?.End();
         ViewHost? host = null;
         HwndSource? source = null;
+        var presentationMilliseconds = 0d;
         HwndSource CreateSource()
         {
             phases?.Begin("source-creation", 0);
+            var presentationStart = watch.Elapsed;
             var result = new HwndSource(new HwndSourceParameters("Layout/editor benchmark")
             {
                 Width = 1320, Height = 1080, PositionX = -10000, PositionY = -10000,
                 WindowStyle = unchecked((int)0x80000000)
             });
+            presentationMilliseconds = (watch.Elapsed - presentationStart).TotalMilliseconds;
             phases?.End();
             phases?.CaptureDpiCache("after-source");
             return result;
@@ -127,6 +130,8 @@ internal static class LayoutEditorComparison
                 InitializationOrder = sourceFirst ? "source-first" : "host-first",
                 PhaseTracing = phases is not null,
                 MountMilliseconds = mountMilliseconds, MountAllocatedBytes = mountBytes, MountBodyBuilds = mountBuilds,
+                PresentationInitializationMilliseconds = presentationMilliseconds,
+                MountThroughLayoutMilliseconds = mountMilliseconds - presentationMilliseconds,
                 Milliseconds = watch.Elapsed.TotalMilliseconds, AllocatedBytes = GC.GetAllocatedBytesForCurrentThread() - allocation,
                 BodyBuilds = builds - mountBuilds, Mounts = 0, Unmounts = 0,
                 Runtime = Environment.Version.ToString(), TimeUtc = DateTimeOffset.UtcNow
