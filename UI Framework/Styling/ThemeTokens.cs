@@ -7,6 +7,7 @@ public sealed record ThemeTokens
     public TypographyTokens Typography { get; init; } = TypographyTokens.Default;
     public RadiusTokens Radii { get; init; } = RadiusTokens.Default;
     public IconTokens Icons { get; init; } = IconTokens.Default;
+    public StatusTokens Status { get; init; } = StatusTokens.Default;
     public string Canvas { get; init; } = "#F4F6F8";
     public string Surface { get; init; } = "#FFFFFF";
     public string Ink { get; init; } = "#172D32";
@@ -28,6 +29,15 @@ public sealed record ThemeTokens
         ArgumentNullException.ThrowIfNull(Typography);
         ArgumentNullException.ThrowIfNull(Radii);
         ArgumentNullException.ThrowIfNull(Icons);
+        ArgumentNullException.ThrowIfNull(Status);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.Success);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.SuccessSurface);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.Warning);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.WarningSurface);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.Danger);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.DangerSurface);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.Info);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Status.InfoSurface);
         static void Dimension(double value, string name, bool positive = false)
         {
             if (!double.IsFinite(value) || (positive ? value <= 0 : value < 0))

@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.5.0 — December 9, 2026
+
+- FW-042: add `StatusTokens` on `ThemeTokens.Status`,
+  `ThemeStyles.WithSystemHighContrast` and `ThemeScope` for semantic status
+  colors, built-in High Contrast mapping and reactive/application-wide theme
+  propagation.
+- FW-043: add `View.Border(color, thickness = 1)` (`BorderSpec`) and
+  `UI.Box()` (`ViewKind.Box`) for borders, swatches, circles, dividers and
+  spacers.
+- FW-044: add `View.Compact(bool)` for zero-padding frame-filling compact
+  buttons and `ButtonStyleKind.Tab` + `View.IsSelected(bool)` for selectable
+  tab-strip chrome.
+- FW-045: add `SplitPaneTarget`, `View.CollapseSecond(bool)` and
+  `View.SplitSizedPane(SplitPaneTarget)` to collapse or size the second pane
+  in `UI.SplitPane`.
+- FW-046: add opt-in `ThemeStyles.ApplyNativeChrome(root, theme)` for WPF
+  `ScrollBar`, `Menu`, `ContextMenu`, `MenuItem` and `ListBoxItem` styling, and
+  document/test `UI.Scroll` vertical-only measurement.
+- FW-047: add UI-thread `FocusHandle` and `View.Focus(FocusHandle?)` with
+  optional `selectAll` and deferred load delivery. See
+  [release status](docs/releases/1.5.0.md).
+
 ## 1.4.0 — December 4, 2026
 
 - FW-014: repeating animation playback. `AnimationSpec` gains `RepeatCount`

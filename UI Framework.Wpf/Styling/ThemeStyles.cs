@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using UI_Framework;
 
@@ -10,10 +11,90 @@ public static class ThemeStyles
 {
     public static readonly DependencyProperty AppearanceProperty = DependencyProperty.RegisterAttached(
         "Appearance", typeof(ButtonStyleKind), typeof(ThemeStyles), new PropertyMetadata(ButtonStyleKind.Secondary));
+    public static readonly DependencyProperty CompactProperty = DependencyProperty.RegisterAttached(
+        "Compact", typeof(bool), typeof(ThemeStyles), new PropertyMetadata(false));
+    public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.RegisterAttached(
+        "IsSelected", typeof(bool), typeof(ThemeStyles), new PropertyMetadata(false));
+
     public static void SetAppearance(DependencyObject target, ButtonStyleKind value) => target.SetValue(AppearanceProperty, value);
     public static ButtonStyleKind GetAppearance(DependencyObject target) => (ButtonStyleKind)target.GetValue(AppearanceProperty);
+    public static void SetCompact(DependencyObject target, bool value) => target.SetValue(CompactProperty, value);
+    public static bool GetCompact(DependencyObject target) => (bool)target.GetValue(CompactProperty);
+    public static void SetIsSelected(DependencyObject target, bool value) => target.SetValue(IsSelectedProperty, value);
+    public static bool GetIsSelected(DependencyObject target) => (bool)target.GetValue(IsSelectedProperty);
+
+    /// <summary>Maps ThemeTokens (including StatusTokens) to Windows system colors when High Contrast is active.</summary>
+    public static ThemeTokens WithSystemHighContrast(ThemeTokens theme, bool? highContrast = null)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        theme.Validate();
+        ThemePalette.ValidateColors(theme);
+        if (!(highContrast ?? SystemParameters.HighContrast)) return theme;
+        var window = FormatColor(SystemColors.WindowColor);
+        var windowText = FormatColor(SystemColors.WindowTextColor);
+        var grayText = FormatColor(SystemColors.GrayTextColor);
+        var highlight = FormatColor(SystemColors.HighlightColor);
+        var highlightText = FormatColor(SystemColors.HighlightTextColor);
+        return theme with
+        {
+            Canvas = window,
+            Surface = window,
+            Hover = window,
+            Pressed = window,
+            Ink = windowText,
+            Border = windowText,
+            Muted = grayText,
+            Focus = highlight,
+            Accent = highlight,
+            AccentHover = highlight,
+            AccentPressed = highlight,
+            OnAccent = highlightText,
+            Status = new StatusTokens
+            {
+                Success = windowText,
+                SuccessSurface = window,
+                Warning = windowText,
+                WarningSurface = window,
+                Danger = windowText,
+                DangerSurface = window,
+                Info = windowText,
+                InfoSurface = window
+            }
+        };
+    }
 
     public static void Apply(FrameworkElement root, ThemeTokens theme)
+    {
+        ApplyScoped(root, theme, static (resources, tokens, palette) =>
+        {
+            resources[typeof(Button)] = ButtonStyle(tokens, palette);
+            resources[typeof(TextBox)] = TextBoxStyles.Create(tokens);
+            resources[typeof(PasswordBox)] = InputStyle(typeof(PasswordBox), tokens, palette);
+            resources[typeof(ComboBox)] = PickerStyles.Create(BaseStyle(typeof(ComboBox), tokens, palette), tokens, palette);
+            resources[typeof(CheckBox)] = ToggleStyles.Create(tokens, palette);
+            resources[typeof(IconButtonContent)] = IconButtonContent.CreateStyle(tokens.Icons);
+        });
+    }
+
+    /// <summary>Installs scoped styles for standard WPF ScrollBar, Menu, ContextMenu, MenuItem, and ListBoxItem chrome.</summary>
+    public static void ApplyNativeChrome(FrameworkElement root, ThemeTokens theme)
+    {
+        ApplyScoped(root, theme, static (resources, tokens, palette) =>
+        {
+            var scrollBarStyle = ScrollBarStyles.Create(palette);
+            var separatorStyle = MenuStyles.CreateSeparator(palette);
+            var menuItemStyle = MenuStyles.CreateMenuItem(tokens, palette, scrollBarStyle, separatorStyle);
+            var itemStyleSelector = new MenuChromeStyleSelector(menuItemStyle, separatorStyle);
+            resources[typeof(ScrollBar)] = scrollBarStyle;
+            resources[typeof(Menu)] = MenuStyles.CreateMenu(tokens, palette, itemStyleSelector);
+            resources[typeof(ContextMenu)] = MenuStyles.CreateContextMenu(tokens, palette, menuItemStyle, separatorStyle, scrollBarStyle, itemStyleSelector);
+            resources[typeof(MenuItem)] = menuItemStyle;
+            resources[MenuItem.SeparatorStyleKey] = separatorStyle;
+            resources[typeof(ListBoxItem)] = ListBoxItemStyles.Create(tokens, palette);
+        });
+    }
+
+    private static void ApplyScoped(FrameworkElement root, ThemeTokens theme, Action<ResourceDictionary, ThemeTokens, ThemePalette> install)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(theme);
@@ -32,15 +113,14 @@ public static class ThemeStyles
         }
         try
         {
-            var palette = new ThemePalette(theme, root);
-            resources[ThemePalette.ResourceKey] = palette;
+            var palette = resources[ThemePalette.ResourceKey] as ThemePalette;
+            if (palette is null || !palette.SourceTheme.Equals(theme))
+            {
+                palette = new ThemePalette(theme, root);
+                resources[ThemePalette.ResourceKey] = palette;
+            }
             palette.Refresh(SystemParameters.HighContrast);
-            resources[typeof(Button)] = ButtonStyle(theme, palette);
-            resources[typeof(TextBox)] = TextBoxStyles.Create(theme);
-            resources[typeof(PasswordBox)] = InputStyle(typeof(PasswordBox), theme, palette);
-            resources[typeof(ComboBox)] = PickerStyles.Create(BaseStyle(typeof(ComboBox), theme, palette), theme, palette);
-            resources[typeof(CheckBox)] = ToggleStyles.Create(theme, palette);
-            resources[typeof(IconButtonContent)] = IconButtonContent.CreateStyle(theme.Icons);
+            install(resources, theme, palette);
         }
         finally
         {
@@ -48,9 +128,11 @@ public static class ThemeStyles
         }
     }
 
+    private static string FormatColor(Color color) => color.A == byte.MaxValue
+        ? $"#{color.R:X2}{color.G:X2}{color.B:X2}"
+        : $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
 
-
-    private static FrameworkElementFactory Border(ThemeTokens theme, ThemePalette palette)
+    private static FrameworkElementFactory Border(ThemeTokens theme)
     {
         var border = new FrameworkElementFactory(typeof(Border), "Chrome");
         border.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(theme.ControlRadius));
@@ -84,12 +166,14 @@ public static class ThemeStyles
     {
         var style = BaseStyle(typeof(Button), theme, palette, minimumHeight: 0);
         // Keep the usual minimum for automatic sizing, but let a native explicit
-        // Height define compact chrome. A local MinHeight still takes precedence.
-        var automaticHeight = new Trigger { Property = FrameworkElement.HeightProperty, Value = double.NaN };
+        // Height or Compact opt-in define compact chrome. Local MinHeight still wins.
+        var automaticHeight = new MultiTrigger();
+        automaticHeight.Conditions.Add(new Condition(FrameworkElement.HeightProperty, double.NaN));
+        automaticHeight.Conditions.Add(new Condition(CompactProperty, false));
         automaticHeight.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 36.0));
         style.Triggers.Add(automaticHeight);
         var template = new ControlTemplate(typeof(Button));
-        var border = Border(theme, palette);
+        var border = Border(theme);
         border.SetValue(System.Windows.Controls.Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
         var content = new FrameworkElementFactory(typeof(ButtonContentPresenter), "ButtonContent");
         content.SetValue(ContentPresenter.ContentProperty, new TemplateBindingExtension(ContentControl.ContentProperty));
@@ -104,14 +188,31 @@ public static class ThemeStyles
         quiet.Setters.Add(new Setter(Control.BorderBrushProperty, Brushes.Transparent));
         quiet.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
         template.Triggers.Add(quiet);
+        var tab = new Trigger { Property = AppearanceProperty, Value = ButtonStyleKind.Tab };
+        tab.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
+        tab.Setters.Add(new Setter(Control.BorderBrushProperty, Brushes.Transparent));
+        tab.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0, 0, 0, 2)));
+        tab.Setters.Add(new Setter(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(theme.ControlRadius, theme.ControlRadius, 0, 0), "Chrome"));
+        template.Triggers.Add(tab);
+        var selected = new Trigger { Property = IsSelectedProperty, Value = true };
+        selected.Setters.Add(new Setter(Control.BackgroundProperty, palette[nameof(ThemeTokens.Hover)]));
+        selected.Setters.Add(new Setter(Control.BorderBrushProperty, palette[nameof(ThemeTokens.Accent)]));
+        template.Triggers.Add(selected);
+        var selectedTab = new MultiTrigger();
+        selectedTab.Conditions.Add(new Condition(AppearanceProperty, ButtonStyleKind.Tab));
+        selectedTab.Conditions.Add(new Condition(IsSelectedProperty, true));
+        selectedTab.Setters.Add(new Setter(Control.BackgroundProperty, palette[nameof(ThemeTokens.Surface)]));
+        selectedTab.Setters.Add(new Setter(Control.BorderBrushProperty, palette[nameof(ThemeTokens.Accent)]));
+        selectedTab.Setters.Add(new Setter(Control.ForegroundProperty, palette[nameof(ThemeTokens.Ink)]));
+        template.Triggers.Add(selectedTab);
         State(template, UIElement.IsMouseOverProperty, true, Control.BackgroundProperty, palette[nameof(ThemeTokens.Hover)]);
-        State(template, System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, true, Control.BackgroundProperty, palette[nameof(ThemeTokens.Pressed)]);
+        State(template, ButtonBase.IsPressedProperty, true, Control.BackgroundProperty, palette[nameof(ThemeTokens.Pressed)]);
         var primary = new Trigger { Property = AppearanceProperty, Value = ButtonStyleKind.Primary };
         primary.Setters.Add(new Setter(Control.BackgroundProperty, palette[nameof(ThemeTokens.Accent)]));
         primary.Setters.Add(new Setter(Control.ForegroundProperty, palette[nameof(ThemeTokens.OnAccent)]));
         primary.Setters.Add(new Setter(Control.BorderBrushProperty, palette[nameof(ThemeTokens.Accent)]));
         template.Triggers.Add(primary);
-        foreach (var (property, color) in new[] { (UIElement.IsMouseOverProperty, nameof(ThemeTokens.AccentHover)), (System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, nameof(ThemeTokens.AccentPressed)) })
+        foreach (var (property, color) in new[] { (UIElement.IsMouseOverProperty, nameof(ThemeTokens.AccentHover)), (ButtonBase.IsPressedProperty, nameof(ThemeTokens.AccentPressed)) })
         {
             var trigger = new MultiTrigger();
             trigger.Conditions.Add(new Condition(AppearanceProperty, ButtonStyleKind.Primary));
@@ -120,6 +221,12 @@ public static class ThemeStyles
             template.Triggers.Add(trigger);
         }
         State(template, UIElement.IsKeyboardFocusedProperty, true, Control.BorderBrushProperty, palette[nameof(ThemeTokens.Focus)]);
+        var focusedTab = new MultiTrigger();
+        focusedTab.Conditions.Add(new Condition(AppearanceProperty, ButtonStyleKind.Tab));
+        focusedTab.Conditions.Add(new Condition(UIElement.IsKeyboardFocusedProperty, true));
+        focusedTab.Setters.Add(new Setter(Control.BorderBrushProperty, palette[nameof(ThemeTokens.Focus)]));
+        focusedTab.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1, 1, 1, 2)));
+        template.Triggers.Add(focusedTab);
         State(template, UIElement.IsEnabledProperty, false, Control.ForegroundProperty, palette[nameof(ThemeTokens.Muted)]);
         State(template, UIElement.IsEnabledProperty, false, Control.BackgroundProperty, palette[nameof(ThemeTokens.Surface)]);
         style.Setters.Add(new Setter(Control.TemplateProperty, template));
@@ -130,7 +237,7 @@ public static class ThemeStyles
     {
         var style = BaseStyle(type, theme, palette);
         var template = new ControlTemplate(type);
-        var border = Border(theme, palette);
+        var border = Border(theme);
         // TextBox/PasswordBox already apply their Padding to the native editing
         // content. Applying it again on the border clips compact query fields.
         border.SetValue(System.Windows.Controls.Border.PaddingProperty, new Thickness(0));

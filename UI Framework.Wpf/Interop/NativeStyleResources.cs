@@ -17,7 +17,7 @@ internal static class NativeStyleResources
             typeof(TextBox), typeof(PasswordBox), typeof(ComboBox), typeof(ComboBoxItem),
             typeof(CheckBox), typeof(RadioButton), typeof(ListBox), typeof(ListBoxItem),
             typeof(ListView), typeof(ListViewItem), typeof(TreeView), typeof(TreeViewItem),
-            typeof(ScrollViewer), typeof(Menu), typeof(MenuItem), typeof(ContextMenu),
+            typeof(ScrollViewer), typeof(ScrollBar), typeof(Menu), typeof(MenuItem), typeof(ContextMenu),
             typeof(TextBlock), typeof(Label), typeof(Slider), typeof(ProgressBar),
             typeof(TabControl), typeof(TabItem) })
         {

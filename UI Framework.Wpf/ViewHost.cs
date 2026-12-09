@@ -53,6 +53,8 @@ public sealed class ViewHost : ContentControl, IDisposable
         }));
     }
 
+    internal void ScheduleRefresh() => Schedule();
+
     public void Refresh()
     {
         Dispatcher.VerifyAccess();
@@ -95,6 +97,12 @@ public sealed class ViewHost : ContentControl, IDisposable
 
     private static void Validate(View view)
     {
+        HashSet<FocusHandle>? focusHandles = null;
+        Validate(view, ref focusHandles);
+    }
+
+    private static void Validate(View view, ref HashSet<FocusHandle>? focusHandles)
+    {
         ArgumentNullException.ThrowIfNull(view);
         view.Motion?.Validate();
         // Explicit patterns compile to value checks without repeated enum metadata lookups.
@@ -103,26 +111,43 @@ public sealed class ViewHost : ContentControl, IDisposable
                 or ViewKind.HStack or ViewKind.Component or ViewKind.Toggle or ViewKind.Scroll
                 or ViewKind.VirtualList or ViewKind.FlexRow or ViewKind.AdaptiveGrid or ViewKind.Navigation
                 or ViewKind.TextEditor or ViewKind.PasswordField or ViewKind.Picker or ViewKind.Platform or ViewKind.FlexColumn or ViewKind.SplitPane or ViewKind.Icon
-                or ViewKind.Progress or ViewKind.Link or ViewKind.Tabs or ViewKind.Overlay)
+                or ViewKind.Progress or ViewKind.Link or ViewKind.Tabs or ViewKind.Overlay or ViewKind.Box)
             || view.Horizontal is not (ViewAlignment.Stretch or ViewAlignment.Start or ViewAlignment.Center or ViewAlignment.End)
             || view.Vertical is not (ViewAlignment.Stretch or ViewAlignment.Start or ViewAlignment.Center or ViewAlignment.End)
             || view.TextAlignment is not (ContentAlignment.Start or ContentAlignment.Center or ContentAlignment.End)
-            || view.ButtonAppearance is not (ButtonStyleKind.Secondary or ButtonStyleKind.Primary or ButtonStyleKind.Quiet)
+            || view.ButtonAppearance is not (ButtonStyleKind.Secondary or ButtonStyleKind.Primary or ButtonStyleKind.Quiet or ButtonStyleKind.Tab)
             || view.Transition is not (NavigationTransition.None or NavigationTransition.FadeSlide))
             throw new InvalidOperationException("View contains an unknown kind, alignment, appearance or transition.");
         if (view.Children is null || view.Options is null || view.Content is null)
             throw new InvalidOperationException("View content and collections cannot be null.");
-        if (view.TooltipText is not null && view.Kind != ViewKind.Button)
-            throw new InvalidOperationException("Tooltip applies only to buttons.");
-        if (view.Icon is not null)
+        if (view.HasExtras)
         {
-            if (view.Kind is not (ViewKind.Icon or ViewKind.Button))
-                throw new InvalidOperationException("Icons require an Icon or Button view.");
-            if (view.Kind == ViewKind.Button && string.IsNullOrWhiteSpace(view.Content) && string.IsNullOrWhiteSpace(view.AccessibleName))
-                throw new InvalidOperationException("An icon-only button requires an accessible name.");
-            _ = IconGeometry.Get(view.Icon);
+            if (view.TooltipText is not null && view.Kind != ViewKind.Button)
+                throw new InvalidOperationException("Tooltip applies only to buttons.");
+            if (view.IsCompact && view.Kind != ViewKind.Button)
+                throw new InvalidOperationException("Compact applies only to buttons.");
+            if (view.Selected && view.Kind != ViewKind.Button)
+                throw new InvalidOperationException("IsSelected applies only to buttons.");
+            if (view.FrameBorder is { } border)
+            {
+                if (!border.IsValid)
+                    throw new InvalidOperationException("Border requires a color and a finite, non-negative thickness.");
+                _ = ColorConverter.ConvertFromString(border.Color);
+            }
+            if (view.Icon is not null)
+            {
+                if (view.Kind is not (ViewKind.Icon or ViewKind.Button))
+                    throw new InvalidOperationException("Icons require an Icon or Button view.");
+                if (view.Kind == ViewKind.Button && string.IsNullOrWhiteSpace(view.Content) && string.IsNullOrWhiteSpace(view.AccessibleName))
+                    throw new InvalidOperationException("An icon-only button requires an accessible name.");
+                _ = IconGeometry.Get(view.Icon);
+            }
+            else if (view.Kind == ViewKind.Icon) throw new InvalidOperationException("An Icon view requires a vector definition.");
         }
-        else if (view.Kind == ViewKind.Icon) throw new InvalidOperationException("An Icon view requires a vector definition.");
+        else if (view.Kind == ViewKind.Icon)
+        {
+            throw new InvalidOperationException("An Icon view requires a vector definition.");
+        }
         static bool Dimension(double value) => double.IsFinite(value) && value >= 0;
         if (!Dimension(view.Gap) || !Dimension(view.Inset) || !Dimension(view.Radius) || !Dimension(view.FlexWeight)
             || !(double.IsNaN(view.DesiredWidth) || Dimension(view.DesiredWidth))
@@ -158,13 +183,21 @@ public sealed class ViewHost : ContentControl, IDisposable
         {
             if (view.Children.Count != 2 || view.SplitLayout is not { } split
                 || split.Axis is not (SplitAxis.Horizontal or SplitAxis.Vertical)
+                || split.SizedPane is not (SplitPaneTarget.First or SplitPaneTarget.Second)
+                || (split.FirstCollapsed && split.SecondCollapsed)
                 || !Dimension(split.FirstExtent) || !Dimension(split.MinimumFirst) || !Dimension(split.MinimumSecond)
                 || split.Resize is null || split.ReadExtent is null)
-                throw new InvalidOperationException("SplitPane requires two children, valid extents and a size binding.");
+                throw new InvalidOperationException("SplitPane requires two children, valid extents, one uncollapsed pane and a size binding.");
         }
         else if (view.SplitLayout is not null) throw new InvalidOperationException("Split layout metadata requires a SplitPane view.");
         if (view.Kind == ViewKind.Component && (view.ComponentType is null || view.CreateComponent is null))
             throw new InvalidOperationException("Use UI.Component<T>() to describe a component.");
+        if (view.FocusTarget is { } focusHandle)
+        {
+            focusHandles ??= new(ReferenceEqualityComparer.Instance);
+            if (!focusHandles.Add(focusHandle))
+                throw new InvalidOperationException("A FocusHandle cannot be attached to multiple views in the same tree.");
+        }
         HashSet<string>? keys = null;
         foreach (var child in view.Children)
         {
@@ -176,7 +209,7 @@ public sealed class ViewHost : ContentControl, IDisposable
                 keys ??= [];
                 if (!keys.Add(key)) throw new InvalidOperationException($"Duplicate sibling key: {key}");
             }
-            Validate(child);
+            Validate(child, ref focusHandles);
         }
     }
 
@@ -222,8 +255,48 @@ public sealed class ViewHost : ContentControl, IDisposable
             if (created || previous.Vertical != view.Vertical)
                 node.Frame.VerticalAlignment = view.Vertical switch { ViewAlignment.Start => VerticalAlignment.Top, ViewAlignment.Center => VerticalAlignment.Center, ViewAlignment.End => VerticalAlignment.Bottom, _ => VerticalAlignment.Stretch };
             if (created || previous.Enabled != view.Enabled) node.Frame.IsEnabled = view.Enabled;
-            if (node.Control is Button styledButton && (created || previous.ButtonAppearance != view.ButtonAppearance))
-                ThemeStyles.SetAppearance(styledButton, view.ButtonAppearance);
+            if (node.Control is Button styledButton)
+            {
+                if (created || previous.ButtonAppearance != view.ButtonAppearance)
+                    ThemeStyles.SetAppearance(styledButton, view.ButtonAppearance);
+                if (view.HasExtras || previous.HasExtras)
+                {
+                    if ((view.IsCompact || previous.IsCompact) && (created || previous.IsCompact != view.IsCompact))
+                    {
+                        ThemeStyles.SetCompact(styledButton, view.IsCompact);
+                        if (view.IsCompact)
+                        {
+                            styledButton.Padding = new Thickness(0);
+                            styledButton.HorizontalAlignment = HorizontalAlignment.Stretch;
+                            styledButton.VerticalAlignment = VerticalAlignment.Stretch;
+                        }
+                        else
+                        {
+                            styledButton.Padding = new Thickness(12, 6, 12, 6);
+                            styledButton.HorizontalAlignment = HorizontalAlignment.Left;
+                            styledButton.ClearValue(FrameworkElement.VerticalAlignmentProperty);
+                        }
+                    }
+                    if ((view.Selected || previous.Selected) && (created || previous.Selected != view.Selected))
+                        ThemeStyles.SetIsSelected(styledButton, view.Selected);
+                }
+            }
+            if ((view.HasExtras || previous.HasExtras)
+                && (view.FrameBorder is not null || previous.FrameBorder is not null)
+                && (created || !Equals(previous.FrameBorder, view.FrameBorder)))
+            {
+                if (view.FrameBorder is { Thickness: > 0 } border)
+                {
+                    node.Frame.BorderBrush = Brush(border.Color);
+                    var thickness = new Thickness(border.Thickness);
+                    if (node.Frame.BorderThickness != thickness) node.Frame.BorderThickness = thickness;
+                }
+                else
+                {
+                    if (node.Frame.BorderBrush is not null) node.Frame.BorderBrush = null;
+                    if (node.Frame.BorderThickness != default) node.Frame.BorderThickness = default;
+                }
+            }
             if (created || previous.BackgroundColor != view.BackgroundColor)
                 node.Frame.Background = Brush(view.BackgroundColor);
             if (created || previous.ForegroundColor != view.ForegroundColor)
@@ -448,6 +521,8 @@ public sealed class ViewHost : ContentControl, IDisposable
                     nativeHost.Update((NativeViewDescriptor)view.PlatformContent!);
                     break;
             }
+            if ((view.HasExtras || previous.HasExtras) && (view.FocusTarget is not null || previous.FocusTarget is not null))
+                NodeFocus.Patch(node, created ? null : previous.FocusTarget, view.FocusTarget);
             node.Restored = null;
             if (created) previousNode?.Dispose();
             return node;

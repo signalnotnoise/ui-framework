@@ -187,9 +187,120 @@ public sealed class WorkspaceLayoutTests
         foreach (var bad in new[] { valid with { Children = [Text("only")] }, valid with { SplitLayout = null },
             valid with { SplitLayout = valid.SplitLayout! with { FirstExtent = double.NaN } },
             valid with { SplitLayout = valid.SplitLayout! with { MinimumSecond = -1 } },
-            valid with { SplitLayout = valid.SplitLayout! with { Axis = (SplitAxis)99 } } })
+            valid with { SplitLayout = valid.SplitLayout! with { Axis = (SplitAxis)99 } },
+            valid with { SplitLayout = valid.SplitLayout! with { FirstCollapsed = true, SecondCollapsed = true } },
+            valid with { SplitLayout = valid.SplitLayout! with { SizedPane = (SplitPaneTarget)99 } } })
         {
             view = bad; Assert.ThrowsException<InvalidOperationException>(host.Refresh); Assert.AreSame(original, host.Content);
         }
+    });
+
+    [TestMethod]
+    public void SecondPaneCollapseRetainsNativePanesAndRestoresBoundExtent() => StaTestRunner.Run(() =>
+    {
+        var extent = new State<double>(160);
+        var collapseSecond = new State<bool>(false);
+        var creates = 0; var releases = 0;
+        View Pane(string key) => WpfUI.Native(() => { creates++; return new TextBox { Text = key }; },
+            release: _ => releases++).Id(key);
+        using var host = new ViewHost(() => SplitPane(Pane("first"), Pane("second"), extent, minimumFirst: 60, minimumSecond: 60)
+            .CollapseSecond(collapseSecond.Value));
+        TestVisualTree.Layout(host);
+        var first = TestVisualTree.Find<TextBox>(host).Single(t => t.Text == "first");
+        var second = TestVisualTree.Find<TextBox>(host).Single(t => t.Text == "second");
+        second.Select(1, 3);
+        Assert.AreEqual(160, first.ActualWidth, 0.1);
+        Assert.AreEqual(334, second.ActualWidth, 0.1);
+        collapseSecond.Value = true; TestVisualTree.Layout(host);
+        Assert.AreEqual(2, creates); Assert.AreEqual(0, releases);
+        Assert.AreEqual(500, first.ActualWidth, 0.1);
+        Assert.AreEqual(Visibility.Collapsed, TestVisualTree.Find<GridSplitter>(host).Single().Visibility);
+        var secondFrame = (FrameworkElement)((FrameworkElement)second.Parent).Parent;
+        Assert.AreEqual(Visibility.Collapsed, secondFrame.Visibility);
+        collapseSecond.Value = false; TestVisualTree.Layout(host);
+        Assert.AreEqual(Visibility.Visible, secondFrame.Visibility);
+        Assert.AreSame(first, TestVisualTree.Find<TextBox>(host).Single(t => t.Text == "first"));
+        Assert.AreSame(second, TestVisualTree.Find<TextBox>(host).Single(t => t.Text == "second"));
+        Assert.AreEqual(160, first.ActualWidth, 0.1);
+        Assert.AreEqual(334, second.ActualWidth, 0.1);
+        Assert.AreEqual(3, second.SelectionLength);
+        host.Dispose(); Assert.AreEqual(2, releases);
+    });
+
+    [DataTestMethod]
+    [DataRow(SplitAxis.Horizontal)]
+    [DataRow(SplitAxis.Vertical)]
+    public void SecondSizedPaneDrivesExtentDragKeyboardAndCollapseAcrossAxes(SplitAxis axis) => StaTestRunner.Run(() =>
+    {
+        var extent = new State<double>(140);
+        var collapsed = new State<bool>(false);
+        using var host = new ViewHost(() => SplitPane(Text("first"), Text("second"), extent,
+            axis: axis, minimumFirst: 80, minimumSecond: 100)
+            .SplitSizedPane(SplitPaneTarget.Second)
+            .CollapseSecond(collapsed.Value));
+        using var source = new HwndSource(new HwndSourceParameters("Second-pane split regression")
+        { Width = 500, Height = 300, PositionX = -10000, PositionY = -10000, WindowStyle = unchecked((int)0x80000000) });
+        source.RootVisual = host;
+        TestVisualTree.Layout(host);
+
+        var first = TestVisualTree.Find<TextBlock>(host).Single(t => t.Text == "first");
+        var second = TestVisualTree.Find<TextBlock>(host).Single(t => t.Text == "second");
+        var splitter = TestVisualTree.Find<GridSplitter>(host).Single();
+        if (axis == SplitAxis.Horizontal)
+        {
+            Assert.AreEqual(354, first.ActualWidth, 0.1);
+            Assert.AreEqual(140, second.ActualWidth, 0.1);
+        }
+        else
+        {
+            Assert.AreEqual(154, first.ActualHeight, 0.1);
+            Assert.AreEqual(140, second.ActualHeight, 0.1);
+        }
+
+        splitter.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
+        splitter.RaiseEvent(new DragDeltaEventArgs(axis == SplitAxis.Horizontal ? -30 : 0, axis == SplitAxis.Vertical ? -30 : 0) { RoutedEvent = Thumb.DragDeltaEvent });
+        TestVisualTree.Layout(host);
+        splitter.RaiseEvent(new DragCompletedEventArgs(axis == SplitAxis.Horizontal ? -30 : 0, axis == SplitAxis.Vertical ? -30 : 0, false) { RoutedEvent = Thumb.DragCompletedEvent });
+        TestVisualTree.Layout(host);
+        Assert.AreEqual(170, extent.Value, 0.1);
+
+        var expandKey = axis == SplitAxis.Horizontal ? Key.Left : Key.Up;
+        splitter.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, expandKey) { RoutedEvent = Keyboard.KeyDownEvent });
+        TestVisualTree.Layout(host);
+        splitter.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, expandKey) { RoutedEvent = Keyboard.KeyUpEvent });
+        TestVisualTree.Layout(host);
+        Assert.AreEqual(180, extent.Value, 0.1);
+
+        splitter.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
+        splitter.RaiseEvent(new DragDeltaEventArgs(axis == SplitAxis.Horizontal ? 1000 : 0, axis == SplitAxis.Vertical ? 1000 : 0) { RoutedEvent = Thumb.DragDeltaEvent });
+        TestVisualTree.Layout(host);
+        splitter.RaiseEvent(new DragCompletedEventArgs(axis == SplitAxis.Horizontal ? 1000 : 0, axis == SplitAxis.Vertical ? 1000 : 0, false) { RoutedEvent = Thumb.DragCompletedEvent });
+        Assert.AreEqual(100, extent.Value, 0.1);
+
+        collapsed.Value = true; TestVisualTree.Layout(host);
+        Assert.AreEqual(axis == SplitAxis.Horizontal ? 500 : 300, axis == SplitAxis.Horizontal ? first.ActualWidth : first.ActualHeight, 0.1);
+        collapsed.Value = false; TestVisualTree.Layout(host);
+        Assert.AreEqual(100, axis == SplitAxis.Horizontal ? second.ActualWidth : second.ActualHeight, 0.1);
+    });
+
+    [TestMethod]
+    public void SecondSizedPaneRevertsRejectedResizeWithoutMutatingModel() => StaTestRunner.Run(() =>
+    {
+        var writes = 0;
+        var binding = new UI_Framework.Binding<double>(() => 120, _ => writes++);
+        using var host = new ViewHost(() => SplitPane(Text("first"), Text("second"), binding).SplitSizedPane(SplitPaneTarget.Second));
+        using var source = new HwndSource(new HwndSourceParameters("Second-pane rejection regression")
+        { Width = 500, Height = 300, PositionX = -10000, PositionY = -10000, WindowStyle = unchecked((int)0x80000000) });
+        source.RootVisual = host;
+        TestVisualTree.Layout(host);
+        var splitter = TestVisualTree.Find<GridSplitter>(host).Single();
+        var panel = (Grid)splitter.Parent;
+        splitter.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });
+        splitter.RaiseEvent(new DragDeltaEventArgs(-30, 0) { RoutedEvent = Thumb.DragDeltaEvent });
+        TestVisualTree.Layout(host);
+        splitter.RaiseEvent(new DragCompletedEventArgs(-30, 0, false) { RoutedEvent = Thumb.DragCompletedEvent });
+        TestVisualTree.Layout(host);
+        Assert.AreEqual(1, writes);
+        Assert.AreEqual(120, panel.ColumnDefinitions[2].ActualWidth, 0.1);
     });
 }

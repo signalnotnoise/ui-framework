@@ -58,6 +58,8 @@ public static class UI
             ConfigureComponent = configure is null ? null : component => configure((T)component)
         };
     public static View Text(string text) => new(ViewKind.Text) { Content = text };
+    /// <summary>A lightweight non-focusable rectangular box for color swatches, dividers, circles, and spacers.</summary>
+    public static View Box() => new(ViewKind.Box);
     public static View Button(string text, Action click) => new(ViewKind.Button) { Content = text, Click = click };
     /// <summary>Displays a decorative vector icon in a square DIP box. Add AccessibilityLabel for meaningful standalone icons.</summary>
     public static View Icon(VectorIcon icon, double size = IconTokens.DefaultSmall)

@@ -1,6 +1,6 @@
 # UI Framework backlog
 
-Last updated: December 4, 2026.
+Last updated: December 9, 2026.
 
 FW-040/FW-041 shipped in 1.3.0 on November 21 from 9aad40d. Both hosted
 workflows passed, including 32/32 checks each against unchanged baseline and
@@ -29,6 +29,106 @@ and correctness requirements apply to every runtime change, regardless of order.
 Dates below record evidence or updates, not delivery commitments.
 
 ## Work queue
+
+### FW-042 Semantic status tokens, High Contrast mapping, and ThemeScope propagation
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Owner: core API / WPF styling maintainer. Follow-up to FW-038.
+Added immutable `StatusTokens` (`Success`, `SuccessSurface`, `Warning`, `WarningSurface`,
+`Danger`, `DangerSurface`, `Info`, `InfoSurface`) to `ThemeTokens.Status` with
+shared defaults, core null/whitespace validation and WPF `FormatException` color
+checks before resource mutation. Added `ThemeStyles.WithSystemHighContrast` to
+map neutral, accent and all eight status tokens to `SystemColors` when High
+Contrast is active while preserving scales, radii and padding, and added
+dispatcher-bound `ThemeScope` (`Theme`, `Effective`, `IsHighContrast`, `Attach`,
+`Detach`, `Dispose`) for reactive/application-wide theme and OS contrast
+propagation over weak element references without double-building reactive hosts.
+
+### FW-043 Declarative frame borders and lightweight Box primitive
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Added `BorderSpec`, `View.Border(color, thickness = 1)` (with `null`/`0` clear
+semantics and pre-patch validation), `ViewKind.Box`, `UI.Box()`, and non-focusable
+WPF `BoxElement` for swatches, circles, full-width dividers and flexible spacers.
+
+### FW-044 Compact button sizing and selectable tab-strip appearance
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Added `View.Compact(bool)` (`ThemeStyles.CompactProperty`) so opt-in compact
+buttons/icon-buttons own zero native padding, stretch inside their frame and
+skip the automatic 36-DIP height floor while retaining native hover, pressed,
+focus, disabled and High Contrast feedback and preserving existing defaults for
+non-compact buttons. Added `ButtonStyleKind.Tab` and `View.IsSelected(bool)`
+(`ThemeStyles.IsSelectedProperty`) for tab-strip underlines and active buttons.
+
+### FW-045 Second-pane sizing and collapse in SplitPane
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Extended `SplitPaneLayout` additively (keeping its 7-parameter constructor
+intact) with `SecondCollapsed` and `SizedPane` (`SplitPaneTarget.First` / `Second`)
+plus `View.CollapseSecond(bool)` and `View.SplitSizedPane(SplitPaneTarget)` and
+updated `SplitPanePanel` so right/bottom panes can collapse/restore and own bound
+pixel extents across Horizontal/Vertical splits while rejecting simultaneous
+both-pane collapse.
+
+### FW-046 Opt-in standard WPF interop chrome styling and Scroll verification
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Added `ThemeStyles.ApplyNativeChrome(root, theme)` (`ScrollBarStyles`,
+`MenuStyles`, `MenuChromeStyleSelector`, `ListBoxItemStyles`) to style standard
+WPF `ScrollBar`, `Menu`, `ContextMenu`, `MenuItem`, separators and `ListBoxItem`
+chrome from `ThemeTokens` (sharing `ThemePalette` regardless of `Apply` call
+order, propagating `MenuItem`/`Separator`/`ScrollBar` into context/submenu
+popups, updating popup highlights on High Contrast refresh, and adding
+`typeof(ScrollBar)` to `NativeStyleResources` `PreserveNative` isolation).
+Verified and documented `UI.Scroll`'s existing vertical-only contract
+(`HorizontalScrollBarVisibility = Disabled`, `VerticalScrollBarVisibility = Auto`)
+with `Picker` and wrapping `Text` inside a finite viewport.
+
+### FW-047 Declarative keyboard focus handles
+
+Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Added UI-thread `FocusHandle` (`RequestFocus(selectAll)`, `ClearPending()`) and
+`View.Focus(FocusHandle?)` with lazy WPF `NodeFocus` attachment across
+`TextField`, `TextEditor`, `PasswordField`, `Button`, `Link` and
+`NativeControlHost`, deferred load delivery, transfer/detach handling, duplicate
+handle rejection and weak-reference collectability.
+
+Shared validation and performance evidence (FW-042 through FW-047):
+- Zero-warning Release solution build under .NET 10.0.404; **272/272 checks**
+  pass (including 22 new/strengthened checks across `ViewValidationTests`,
+  `DesignTokenTests`, `WorkspaceLayoutTests`, `ThemePropagationTests`,
+  `FrameBorderAndBoxTests`, `CompactAndTabButtonTests`, `NativeChromeStyleTests`
+  and `FocusAndScrollTests`), RS0016/RS0017 API compatibility guards pass, and
+  `tools/Test-Release.ps1` passes completely.
+- Initial 7-pair benchmark (`artifacts/fw042-fw047-vs-140` vs `05b4340` before
+  packing) is preserved: 4 new direct fields grew `View` by 24 bytes and caused a
+  deterministic +3.00% `virtualized AllocatedBytes` regression (+1.496 MB) plus
+  a +18.73% `virtualized MountMilliseconds` swing (+42.78%
+  `PresentationInitializationMilliseconds`, +0.87% `MountThroughLayoutMilliseconds`).
+- Packed sparse metadata into `UI Framework/ViewExtras.cs` (zero public API
+  change). Final 7-pair comparison against `05b4340`
+  (`artifacts/fw042-fw047-packed-vs-140`, `-IncludeLayoutEditors`) passes **32/32**
+  within budget with improved update allocations (`full-list` −0.64%,
+  `virtualized` −2.01%, `themed-full-list` −0.65%, `layout-editors` −0.15%),
+  mount allocations −0.59% to +0.01% and 0.00% component work change.
+- Final 7-pair accepted-baseline comparison against `78c88fb`
+  (`artifacts/fw042-fw047-packed-vs-baseline`, `-IncludeLayoutEditors`) passes
+  **32/32** within budget: `full-list` mount +2.62% / update −19.41% / update
+  alloc −24.76%, `virtualized` mount +8.00% / update −51.16% / update alloc
+  −22.66%, `themed-full-list` mount +0.82% / update −51.99% / update alloc
+  −55.76%, `layout-editors` mount +4.01% / update −5.46% / update alloc −3.16%.
+  1.5.0 release candidate is prepared on `main` (with FW-048 deferred);
+  exact-commit hosted Validate and Publish NuGet gates remain authoritative before
+  publication.
+
+### FW-048 Compact MenuButton, Cursor modifier, and pointer drag-start
+
+Status: **Deferred — December 9, 2026**.
+Requested as optional convenience primitives (`MenuButton`, `.Cursor(...)`, and
+declarative pointer drag-start) from the GuidedGrade review. Deferred to keep
+menus and pointer drag adapters on native interop (`WpfUI.Native`) per FW-013
+and FW-040 until a concrete consumer gap beyond native islands is demonstrated.
 
 ### FW-041 Clarify compact and flat icon-button sizing
 

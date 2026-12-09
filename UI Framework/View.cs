@@ -2,11 +2,14 @@ namespace UI_Framework;
 
 public sealed record View(ViewKind Kind)
 {
+    private readonly ViewExtras? extras;
+    internal bool HasExtras => extras is not null;
+
     public string? Key { get; init; }
     public string Content { get; init; } = "";
     public string? AccessibleName { get; init; }
     /// <summary>Button tooltip override: null restores automatic behavior; empty suppresses the tooltip.</summary>
-    public string? TooltipText { get; init; }
+    public string? TooltipText { get => extras?.TooltipText; init => extras = ((extras ?? ViewExtras.Default) with { TooltipText = value }).Normalize(); }
     /// <summary>Opaque renderer-specific description; use the platform's factory API.</summary>
     public object? PlatformContent { get; init; }
     public SplitPaneLayout? SplitLayout { get; init; }
@@ -44,10 +47,14 @@ public sealed record View(ViewKind Kind)
     public ButtonStyleKind ButtonAppearance { get; init; }
     public bool Enabled { get; init; } = true;
     public NavigationTransition Transition { get; init; } = NavigationTransition.FadeSlide;
-    public ProgressSpec? Progress { get; init; }
+    public ProgressSpec? Progress { get => extras?.Progress; init => extras = ((extras ?? ViewExtras.Default) with { Progress = value }).Normalize(); }
     public ContentAlignment TextAlignment { get; init; } = ContentAlignment.Start;
     public ViewMotion? Motion { get; init; }
-    public VectorIcon? Icon { get; init; }
+    public VectorIcon? Icon { get => extras?.Icon; init => extras = ((extras ?? ViewExtras.Default) with { Icon = value }).Normalize(); }
+    public BorderSpec? FrameBorder { get => extras?.FrameBorder; init => extras = ((extras ?? ViewExtras.Default) with { FrameBorder = value }).Normalize(); }
+    public bool IsCompact { get => extras?.IsCompact ?? false; init => extras = ((extras ?? ViewExtras.Default) with { IsCompact = value }).Normalize(); }
+    public bool Selected { get => extras?.Selected ?? false; init => extras = ((extras ?? ViewExtras.Default) with { Selected = value }).Normalize(); }
+    public FocusHandle? FocusTarget { get => extras?.FocusTarget; init => extras = ((extras ?? ViewExtras.Default) with { FocusTarget = value }).Normalize(); }
     public View Opacity(double value) => WithMotion((Motion ?? ViewMotion.Default) with { Opacity = value });
     public View Translate(double x, double y) => WithMotion((Motion ?? ViewMotion.Default) with { X = x, Y = y });
     public View Animate(AnimationProperties properties, AnimationSpec? animation) =>
@@ -90,6 +97,35 @@ public sealed record View(ViewKind Kind)
     public View Background(string color) => this with { BackgroundColor = color };
     public View Foreground(string color) => this with { ForegroundColor = color };
     public View CornerRadius(double value) => this with { Radius = Dimension(value) };
+    /// <summary>Applies or clears a uniform frame border. Null color or zero thickness clears the border.</summary>
+    public View Border(string? color, double thickness = 1)
+    {
+        var width = Dimension(thickness);
+        if (color is null || width == 0) return this with { FrameBorder = null };
+        ArgumentException.ThrowIfNullOrWhiteSpace(color);
+        return this with { FrameBorder = new(color, width) };
+    }
+    /// <summary>Uses compact zero-padding native button sizing that fills its frame and ignores the automatic 36-DIP height floor.</summary>
+    public View Compact(bool compact = true) => Kind == ViewKind.Button
+        ? this with { IsCompact = compact } : throw new InvalidOperationException("Compact applies only to buttons.");
+    /// <summary>Marks a button or tab button as active/selected in scoped styles.</summary>
+    public View IsSelected(bool selected = true) => Kind == ViewKind.Button
+        ? this with { Selected = selected } : throw new InvalidOperationException("IsSelected applies only to buttons.");
+    /// <summary>Attaches a UI-thread focus handle to request native keyboard focus on this control.</summary>
+    public View Focus(FocusHandle? handle) => this with { FocusTarget = handle };
+    /// <summary>Collapses or restores the second pane of a SplitPane while keeping both panes mounted.</summary>
+    public View CollapseSecond(bool collapsed = true) => Kind == ViewKind.SplitPane && SplitLayout is { } split
+        ? this with { SplitLayout = split with { SecondCollapsed = collapsed } }
+        : throw new InvalidOperationException("CollapseSecond applies only to split panes.");
+    /// <summary>Chooses whether the first or second pane owns the bound extent in a SplitPane.</summary>
+    public View SplitSizedPane(SplitPaneTarget target)
+    {
+        if (Kind != ViewKind.SplitPane || SplitLayout is not { } split)
+            throw new InvalidOperationException("SplitSizedPane applies only to split panes.");
+        if (target is not (SplitPaneTarget.First or SplitPaneTarget.Second))
+            throw new ArgumentOutOfRangeException(nameof(target));
+        return this with { SplitLayout = split with { SizedPane = target } };
+    }
     private static double Dimension(double value) => double.IsFinite(value) && value >= 0
         ? value : throw new ArgumentOutOfRangeException(nameof(value), "Use a finite, non-negative dimension.");
     private static int NonNegative(int value) => value >= 0 ? value : throw new ArgumentOutOfRangeException(nameof(value));

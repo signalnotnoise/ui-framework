@@ -70,7 +70,21 @@ application geometry belongs in reusable icon definitions. See [shared tokens](d
 
 ## Compact and flat icon buttons
 
-`IconButton(...).Width(32).Height(32)` sizes the **outer view frame**, not
+Version 1.5.0 adds `.Compact()` on declarative buttons:
+
+```csharp
+IconButton(AppIcons.Add, "Add item", AddItem)
+    .ButtonStyle(ButtonStyleKind.Quiet)
+    .Compact()
+    .Width(32)
+    .Height(32)
+```
+
+`.Compact()` sets zero native `Padding`, stretches the native `Button` across
+its frame (`32×32`, `20×20`, etc.) and suppresses the automatic 36-DIP minimum
+height while keeping the framework template's hover, pressed, keyboard-focus,
+disabled and High Contrast feedback intact. Without `.Compact()` (or in 1.2.0 /
+1.3.0 / 1.4.0 packages), `IconButton(...).Width(32).Height(32)` sizes the **outer view frame**, not
 the native Button or the icon. `.Padding(0)` also affects that frame. The
 renderer creates Buttons with local native padding and left alignment; those
 values take precedence over ordinary style setters. `.Align(...)` changes the

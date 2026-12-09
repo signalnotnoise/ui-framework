@@ -1,8 +1,10 @@
 # Shared design tokens (1.2.0)
 
 Version 1.2.0 extends `ThemeTokens` with immutable spacing, typography,
-corner-radius and icon groups. Version 1.1.0 does not include these APIs.
-Publication status is tracked in [the release record](releases/1.2.0.md).
+corner-radius and icon groups. Version 1.5.0 also adds `StatusTokens`
+(`ThemeTokens.Status`), `ThemeStyles.WithSystemHighContrast` and `ThemeScope`
+(not available in 1.4.0 or earlier). Version 1.1.0 does not include any of these token groups.
+Publication status is tracked in [the 1.5.0 release record](releases/1.5.0.md).
 Existing colors, `ControlPadding` and `ControlRadius` remain compatible.
 
 ## One theme per scope
@@ -36,6 +38,10 @@ All values are DIPs, except path geometry which remains in its own coordinates.
 - `Typography`: Caption 12, Body 16, Subheading 20, Heading 24, Title 32.
 - `Radii`: Small 4, Medium 8, Large 12.
 - `Icons`: Small 16, Medium 24, Large 32, LabelGap 6.
+- `Status` (1.5.0): semantic foreground and subtle surface
+  colors (`Success`/`SuccessSurface`, `Warning`/`WarningSurface`,
+  `Danger`/`DangerSurface`, `Info`/`InfoSurface`), defaulting to shared
+  `StatusTokens.Default`.
 
 Defaults live in `SpacingTokens`, `TypographyTokens`, `RadiusTokens` and
 `IconTokens`, with shared immutable `Default` instances. There is no mutable global
@@ -80,11 +86,19 @@ Their defaults stay 10 and 8. Changing `Radii.Medium` does not silently change
 `ControlRadius`; explicitly assign it when that is the intended relationship:
 `theme with { ControlRadius = theme.Radii.Medium }`.
 
-`ThemeStyles.Apply` validates every numeric scale before changing resources.
-Spacing, radii and label gap must be finite and nonnegative; font/icon sizes must
-be finite and positive. Null groups are rejected. Values need not be ordered or
-unique. Invalid values passed directly to view modifiers still follow their
-existing validation rules.
+`ThemeStyles.Apply` validates every numeric scale and color string before
+changing resources. Spacing, radii and label gap must be finite and nonnegative;
+font/icon sizes must be finite and positive. `Status` cannot be null and each
+status token must be a non-whitespace valid color string. Null groups are
+rejected. Values need not be ordered or unique. Invalid values passed directly
+to view modifiers still follow their existing validation rules.
+
+`ThemeStyles.WithSystemHighContrast(theme)` maps neutral, accent and all eight
+`Status` colors to Windows `SystemColors` when High Contrast is active while
+preserving scales, radii and padding. `ThemeScope` tracks an active theme and
+system High Contrast updates, propagates `ThemeStyles.Apply` (and optional
+`ThemeStyles.ApplyNativeChrome`) to weak-referenced targets, and exposes an
+observable `Effective` theme for reactive component bodies.
 
 ## Ownership and validation
 

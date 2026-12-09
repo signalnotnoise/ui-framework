@@ -21,10 +21,17 @@ UI_Framework.Binding<T>.Binding(System.Func<T>! get, System.Action<T>! set) -> v
 UI_Framework.Binding<T>.Select<TValue>(System.Func<T, TValue>! get, System.Func<T, TValue, T>! set) -> UI_Framework.Binding<TValue>!
 UI_Framework.Binding<T>.Value.get -> T
 UI_Framework.Binding<T>.Value.set -> void
+UI_Framework.BorderSpec
+UI_Framework.BorderSpec.BorderSpec(string! Color, double Thickness = 1) -> void
+UI_Framework.BorderSpec.Color.get -> string!
+UI_Framework.BorderSpec.Color.init -> void
+UI_Framework.BorderSpec.Thickness.get -> double
+UI_Framework.BorderSpec.Thickness.init -> void
 UI_Framework.ButtonStyleKind
 UI_Framework.ButtonStyleKind.Primary = 1 -> UI_Framework.ButtonStyleKind
 UI_Framework.ButtonStyleKind.Quiet = 2 -> UI_Framework.ButtonStyleKind
 UI_Framework.ButtonStyleKind.Secondary = 0 -> UI_Framework.ButtonStyleKind
+UI_Framework.ButtonStyleKind.Tab = 3 -> UI_Framework.ButtonStyleKind
 UI_Framework.Component
 UI_Framework.Component.Component() -> void
 UI_Framework.Computed<T>
@@ -35,6 +42,10 @@ UI_Framework.ContentAlignment
 UI_Framework.ContentAlignment.Center = 1 -> UI_Framework.ContentAlignment
 UI_Framework.ContentAlignment.End = 2 -> UI_Framework.ContentAlignment
 UI_Framework.ContentAlignment.Start = 0 -> UI_Framework.ContentAlignment
+UI_Framework.FocusHandle
+UI_Framework.FocusHandle.ClearPending() -> void
+UI_Framework.FocusHandle.FocusHandle() -> void
+UI_Framework.FocusHandle.RequestFocus(bool selectAll = false) -> void
 UI_Framework.IState
 UI_Framework.IState.Changed -> System.Action?
 UI_Framework.IconTokens
@@ -116,7 +127,14 @@ UI_Framework.SplitPaneLayout.ReadExtent.get -> System.Func<double>!
 UI_Framework.SplitPaneLayout.ReadExtent.init -> void
 UI_Framework.SplitPaneLayout.Resize.get -> System.Action<double>!
 UI_Framework.SplitPaneLayout.Resize.init -> void
+UI_Framework.SplitPaneLayout.SecondCollapsed.get -> bool
+UI_Framework.SplitPaneLayout.SecondCollapsed.init -> void
+UI_Framework.SplitPaneLayout.SizedPane.get -> UI_Framework.SplitPaneTarget
+UI_Framework.SplitPaneLayout.SizedPane.init -> void
 UI_Framework.SplitPaneLayout.SplitPaneLayout(double FirstExtent, System.Action<double>! Resize, System.Func<double>! ReadExtent, UI_Framework.SplitAxis Axis = UI_Framework.SplitAxis.Horizontal, double MinimumFirst = 100, double MinimumSecond = 100, bool FirstCollapsed = false) -> void
+UI_Framework.SplitPaneTarget
+UI_Framework.SplitPaneTarget.First = 0 -> UI_Framework.SplitPaneTarget
+UI_Framework.SplitPaneTarget.Second = 1 -> UI_Framework.SplitPaneTarget
 UI_Framework.State<T>
 UI_Framework.State<T>.Binding() -> UI_Framework.Binding<T>!
 UI_Framework.State<T>.Binding<TValue>(System.Func<T, TValue>! get, System.Func<T, TValue, T>! set) -> UI_Framework.Binding<TValue>!
@@ -137,6 +155,23 @@ UI_Framework.StateList<T>.StateList() -> void
 UI_Framework.StateList<T>.StateList(System.Collections.Generic.IEnumerable<T>! initial) -> void
 UI_Framework.StateList<T>.this[int index].get -> T
 UI_Framework.StateList<T>.this[int index].set -> void
+UI_Framework.StatusTokens
+UI_Framework.StatusTokens.Danger.get -> string!
+UI_Framework.StatusTokens.Danger.init -> void
+UI_Framework.StatusTokens.DangerSurface.get -> string!
+UI_Framework.StatusTokens.DangerSurface.init -> void
+UI_Framework.StatusTokens.Info.get -> string!
+UI_Framework.StatusTokens.Info.init -> void
+UI_Framework.StatusTokens.InfoSurface.get -> string!
+UI_Framework.StatusTokens.InfoSurface.init -> void
+UI_Framework.StatusTokens.Success.get -> string!
+UI_Framework.StatusTokens.Success.init -> void
+UI_Framework.StatusTokens.SuccessSurface.get -> string!
+UI_Framework.StatusTokens.SuccessSurface.init -> void
+UI_Framework.StatusTokens.Warning.get -> string!
+UI_Framework.StatusTokens.Warning.init -> void
+UI_Framework.StatusTokens.WarningSurface.get -> string!
+UI_Framework.StatusTokens.WarningSurface.init -> void
 UI_Framework.TabPage
 UI_Framework.TabPage.Content.get -> UI_Framework.View!
 UI_Framework.TabPage.Content.init -> void
@@ -176,6 +211,8 @@ UI_Framework.ThemeTokens.Radii.get -> UI_Framework.RadiusTokens!
 UI_Framework.ThemeTokens.Radii.init -> void
 UI_Framework.ThemeTokens.Spacing.get -> UI_Framework.SpacingTokens!
 UI_Framework.ThemeTokens.Spacing.init -> void
+UI_Framework.ThemeTokens.Status.get -> UI_Framework.StatusTokens!
+UI_Framework.ThemeTokens.Status.init -> void
 UI_Framework.ThemeTokens.Surface.get -> string!
 UI_Framework.ThemeTokens.Surface.init -> void
 UI_Framework.ThemeTokens.Typography.get -> UI_Framework.TypographyTokens!
@@ -207,6 +244,7 @@ UI_Framework.View.Animate(UI_Framework.AnimationProperties properties, UI_Framew
 UI_Framework.View.Background(string! color) -> UI_Framework.View!
 UI_Framework.View.BackgroundColor.get -> string?
 UI_Framework.View.BackgroundColor.init -> void
+UI_Framework.View.Border(string? color, double thickness = 1) -> UI_Framework.View!
 UI_Framework.View.ButtonAppearance.get -> UI_Framework.ButtonStyleKind
 UI_Framework.View.ButtonAppearance.init -> void
 UI_Framework.View.ButtonStyle(UI_Framework.ButtonStyleKind style) -> UI_Framework.View!
@@ -216,6 +254,8 @@ UI_Framework.View.Children.get -> System.Collections.Generic.IReadOnlyList<UI_Fr
 UI_Framework.View.Children.init -> void
 UI_Framework.View.Click.get -> System.Action?
 UI_Framework.View.Click.init -> void
+UI_Framework.View.CollapseSecond(bool collapsed = true) -> UI_Framework.View!
+UI_Framework.View.Compact(bool compact = true) -> UI_Framework.View!
 UI_Framework.View.ComponentType.get -> System.Type?
 UI_Framework.View.ComponentType.init -> void
 UI_Framework.View.ConfigureComponent.get -> System.Action<UI_Framework.Component!>?
@@ -236,10 +276,15 @@ UI_Framework.View.Enabled.init -> void
 UI_Framework.View.Flex(double weight = 1) -> UI_Framework.View!
 UI_Framework.View.FlexWeight.get -> double
 UI_Framework.View.FlexWeight.init -> void
+UI_Framework.View.Focus(UI_Framework.FocusHandle? handle) -> UI_Framework.View!
+UI_Framework.View.FocusTarget.get -> UI_Framework.FocusHandle?
+UI_Framework.View.FocusTarget.init -> void
 UI_Framework.View.FontSize(double value) -> UI_Framework.View!
 UI_Framework.View.Foreground(string! color) -> UI_Framework.View!
 UI_Framework.View.ForegroundColor.get -> string?
 UI_Framework.View.ForegroundColor.init -> void
+UI_Framework.View.FrameBorder.get -> UI_Framework.BorderSpec?
+UI_Framework.View.FrameBorder.init -> void
 UI_Framework.View.Gap.get -> double
 UI_Framework.View.Gap.init -> void
 UI_Framework.View.Height(double value) -> UI_Framework.View!
@@ -250,10 +295,13 @@ UI_Framework.View.Icon.init -> void
 UI_Framework.View.Id(string! key) -> UI_Framework.View!
 UI_Framework.View.Inset.get -> double
 UI_Framework.View.Inset.init -> void
+UI_Framework.View.IsCompact.get -> bool
+UI_Framework.View.IsCompact.init -> void
 UI_Framework.View.IsEnabled(bool enabled) -> UI_Framework.View!
 UI_Framework.View.IsMemoized.get -> bool
 UI_Framework.View.IsMemoized.init -> void
 UI_Framework.View.IsReadOnly(bool readOnly) -> UI_Framework.View!
+UI_Framework.View.IsSelected(bool selected = true) -> UI_Framework.View!
 UI_Framework.View.Key.get -> string?
 UI_Framework.View.Key.init -> void
 UI_Framework.View.Kind.get -> UI_Framework.ViewKind
@@ -286,6 +334,8 @@ UI_Framework.View.ReadSelectedIndex.get -> System.Func<int>?
 UI_Framework.View.ReadSelectedIndex.init -> void
 UI_Framework.View.ReadText.get -> System.Func<string!>?
 UI_Framework.View.ReadText.init -> void
+UI_Framework.View.Selected.get -> bool
+UI_Framework.View.Selected.init -> void
 UI_Framework.View.SelectedIndex.get -> int
 UI_Framework.View.SelectedIndex.init -> void
 UI_Framework.View.SelectionChanged.get -> System.Action<int>?
@@ -293,6 +343,7 @@ UI_Framework.View.SelectionChanged.init -> void
 UI_Framework.View.Spacing(double value) -> UI_Framework.View!
 UI_Framework.View.SplitLayout.get -> UI_Framework.SplitPaneLayout?
 UI_Framework.View.SplitLayout.init -> void
+UI_Framework.View.SplitSizedPane(UI_Framework.SplitPaneTarget target) -> UI_Framework.View!
 UI_Framework.View.TextAlign(UI_Framework.ContentAlignment alignment) -> UI_Framework.View!
 UI_Framework.View.TextAlignment.get -> UI_Framework.ContentAlignment
 UI_Framework.View.TextAlignment.init -> void
@@ -320,6 +371,7 @@ UI_Framework.ViewAlignment.Start = 1 -> UI_Framework.ViewAlignment
 UI_Framework.ViewAlignment.Stretch = 0 -> UI_Framework.ViewAlignment
 UI_Framework.ViewKind
 UI_Framework.ViewKind.AdaptiveGrid = 10 -> UI_Framework.ViewKind
+UI_Framework.ViewKind.Box = 23 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Button = 1 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.Component = 5 -> UI_Framework.ViewKind
 UI_Framework.ViewKind.FlexColumn = 16 -> UI_Framework.ViewKind
@@ -366,8 +418,10 @@ static UI_Framework.AnimationSpec.Pulse(System.TimeSpan cycle, UI_Framework.Anim
 static UI_Framework.IconTokens.Default.get -> UI_Framework.IconTokens!
 static UI_Framework.RadiusTokens.Default.get -> UI_Framework.RadiusTokens!
 static UI_Framework.SpacingTokens.Default.get -> UI_Framework.SpacingTokens!
+static UI_Framework.StatusTokens.Default.get -> UI_Framework.StatusTokens!
 static UI_Framework.TypographyTokens.Default.get -> UI_Framework.TypographyTokens!
 static UI_Framework.UI.AdaptiveGrid(double minimumColumnWidth, params UI_Framework.View![]! children) -> UI_Framework.View!
+static UI_Framework.UI.Box() -> UI_Framework.View!
 static UI_Framework.UI.Button(UI_Framework.VectorIcon! icon, string! text, System.Action! click) -> UI_Framework.View!
 static UI_Framework.UI.Button(string! text, System.Action! click) -> UI_Framework.View!
 static UI_Framework.UI.Component<T>(System.Action<T!>? configure = null) -> UI_Framework.View!

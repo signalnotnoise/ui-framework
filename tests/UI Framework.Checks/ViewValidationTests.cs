@@ -50,6 +50,11 @@ public sealed class ViewValidationTests
             });
             Assert.IsNotNull(host.Content);
         }
+        foreach (var target in Enum.GetValues<SplitPaneTarget>())
+        {
+            using var host = new ViewHost(() => UI.SplitPane(UI.Text("first"), UI.Text("second"), new State<double>(100)).SplitSizedPane(target));
+            Assert.IsNotNull(host.Content);
+        }
     });
 
     [TestMethod]
@@ -67,7 +72,11 @@ public sealed class ViewValidationTests
                 UI.Text("invalid") with { Vertical = (ViewAlignment)value },
                 UI.Text("invalid") with { ButtonAppearance = (ButtonStyleKind)value },
                 UI.Text("invalid") with { TextAlignment = (ContentAlignment)value },
-                UI.Text("invalid") with { Transition = (NavigationTransition)value }
+                UI.Text("invalid") with { Transition = (NavigationTransition)value },
+                UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)) with
+                {
+                    SplitLayout = new(100, _ => { }, () => 100) { SizedPane = (SplitPaneTarget)value }
+                }
             ];
             foreach (var child in invalid)
             {
@@ -84,21 +93,42 @@ public sealed class ViewValidationTests
         var view = UI.Text("stable");
         using var host = new ViewHost(() => view);
         var original = host.Content;
+        var sharedHandle = new FocusHandle();
         View[] invalid =
         [
             view with { Gap = -1 }, view with { Inset = double.NaN },
             view with { DesiredWidth = double.PositiveInfinity }, view with { TextSize = 0 },
             view with { Kind = (ViewKind)999 }, view with { Kind = (ViewKind)Enum.GetValues<ViewKind>().Length },
             view with { Horizontal = (ViewAlignment)4 }, view with { Vertical = (ViewAlignment)4 },
-            view with { ButtonAppearance = (ButtonStyleKind)3 }, view with { Transition = (NavigationTransition)2 },
+            view with { ButtonAppearance = (ButtonStyleKind)Enum.GetValues<ButtonStyleKind>().Length }, view with { Transition = (NavigationTransition)2 },
             view with { Children = null! },
             view with { Children = [null!] }, view with { ComponentType = typeof(ThrowOnMounted) },
             view with { PlatformContent = new object() },
             new(ViewKind.AdaptiveGrid) { MinimumColumnWidth = 0 },
             new(ViewKind.AdaptiveGrid) { MinimumColumnWidth = double.NaN },
             new(ViewKind.TextEditor) { MaximumLength = -1 },
-            new(ViewKind.TextEditor) { UndoHistoryLimit = -1 }
+            new(ViewKind.TextEditor) { UndoHistoryLimit = -1 },
+            UI.Box() with { Children = [UI.Text("illegal")] },
+            view with { FrameBorder = new BorderSpec(" ") },
+            view with { FrameBorder = new BorderSpec("#123456", -1) },
+            view with { FrameBorder = new BorderSpec("#123456", double.NaN) },
+            UI.Text("not button") with { IsCompact = true },
+            UI.Text("not button") with { Selected = true },
+            UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)) with
+            {
+                SplitLayout = new(100, _ => { }, () => 100, FirstCollapsed: true) { SecondCollapsed = true }
+            },
+            UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)) with
+            {
+                SplitLayout = new(100, _ => { }, () => 100) { SizedPane = (SplitPaneTarget)99 }
+            },
+            UI.VStack(UI.TextField(new State<string>("")).Focus(sharedHandle), UI.Button("go", () => { }).Focus(sharedHandle))
         ];
+        Assert.ThrowsException<InvalidOperationException>(() => UI.Text("a").Compact());
+        Assert.ThrowsException<InvalidOperationException>(() => UI.Text("a").IsSelected());
+        Assert.ThrowsException<InvalidOperationException>(() => UI.Text("a").CollapseSecond());
+        Assert.ThrowsException<InvalidOperationException>(() => UI.Text("a").SplitSizedPane(SplitPaneTarget.Second));
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() => UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)).SplitSizedPane((SplitPaneTarget)99));
         foreach (var malformed in invalid)
         {
             view = malformed;
@@ -110,4 +140,27 @@ public sealed class ViewValidationTests
         TestVisualTree.Layout(host);
         Assert.AreEqual("recovered", TestVisualTree.Find<System.Windows.Controls.TextBlock>(host).Single().Text);
     });
+
+    [TestMethod]
+    public void ClearingSparseViewMetadataRestoresRecordEqualityAndPreservesCombinedModifiers()
+    {
+        var handle = new FocusHandle();
+        var baseline = UI.Button("Save", () => { });
+        var decorated = baseline.Border("#112233", 2).Compact().IsSelected().Focus(handle).Tooltip("Save file");
+        Assert.AreNotEqual(baseline, decorated);
+        Assert.AreEqual(new BorderSpec("#112233", 2), decorated.FrameBorder);
+        Assert.IsTrue(decorated.IsCompact);
+        Assert.IsTrue(decorated.Selected);
+        Assert.AreSame(handle, decorated.FocusTarget);
+        Assert.AreEqual("Save file", decorated.TooltipText);
+
+        var combined = baseline with { IsCompact = true, Selected = true, TooltipText = "Hint" };
+        Assert.IsTrue(combined.IsCompact);
+        Assert.IsTrue(combined.Selected);
+        Assert.AreEqual("Hint", combined.TooltipText);
+
+        var cleared = decorated.Border(null).Compact(false).IsSelected(false).Focus(null).Tooltip(null);
+        Assert.AreEqual(baseline, cleared);
+        Assert.AreEqual(baseline.GetHashCode(), cleared.GetHashCode());
+    }
 }

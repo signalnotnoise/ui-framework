@@ -2,9 +2,9 @@
 
 [Source repository](https://github.com/signalnotnoise/ui-framework)
 
-**1.4.0 · Windows renderer · .NET 10**
+**1.5.0 · Windows renderer · .NET 10**
 
-V1 preserves the supported source, binary and behavioral contracts within the major version; see the [API contract](docs/api-contract.md). Licensed under [MIT](LICENSE). Version 1.4.0 adds reusable Tabs, Progress and Link controls with Overlay layout and text alignment, plus repeating animation playback (repeat/auto-reverse pulses and loops). See the [1.4.0 release status](docs/releases/1.4.0.md), [release checklist](docs/releasing.md), and [changelog](CHANGELOG.md).
+V1 preserves the supported source, binary and behavioral contracts within the major version; see the [API contract](docs/api-contract.md). Licensed under [MIT](LICENSE). Version 1.5.0 adds semantic `StatusTokens`, `ThemeStyles.WithSystemHighContrast`, `ThemeScope`, `View.Border`/`UI.Box`, `.Compact()` and `Tab` buttons, second-pane `SplitPane` collapse/sizing, opt-in `ThemeStyles.ApplyNativeChrome`, and `FocusHandle`. See the [1.5.0 release status](docs/releases/1.5.0.md), [release checklist](docs/releasing.md), and [changelog](CHANGELOG.md).
 
 A small SwiftUI-inspired C# UI framework. The core is a .NET class library; the first backend renders WPF controls on Windows. The runtime requires no XAML or third-party packages. Tests use MSTest.
 
@@ -38,14 +38,13 @@ or [read its rules and linked API reference](skills/ui-framework/SKILL.md).
 
 ## NuGet
 
-Version `1.2.0` adds [vector icons and icon buttons](docs/icons.md) and
-[shared design-token scales](docs/design-tokens.md). See the [release record](docs/releases/1.2.0.md)
+Version `1.5.0` adds semantic status tokens, built-in High Contrast mapping and `ThemeScope`, `.Border`/`UI.Box()`, `.Compact()`/`Tab` buttons, second-pane `SplitPane` sizing/collapse, opt-in `ApplyNativeChrome`, and `FocusHandle`. See the [release record](docs/releases/1.5.0.md)
 for publication status, exact source, hosted gates and installation verification.
-Install [SignalNotNoise.UI.Wpf](https://www.nuget.org/packages/SignalNotNoise.UI.Wpf/1.2.0)
-with its transitive [core package](https://www.nuget.org/packages/SignalNotNoise.UI/1.2.0):
+Install [SignalNotNoise.UI.Wpf](https://www.nuget.org/packages/SignalNotNoise.UI.Wpf/1.5.0)
+with its transitive [core package](https://www.nuget.org/packages/SignalNotNoise.UI/1.5.0):
 
 ```powershell
-dotnet add package SignalNotNoise.UI.Wpf --version 1.2.0
+dotnet add package SignalNotNoise.UI.Wpf --version 1.5.0
 ```
 
 The WPF package brings in the core automatically. See the

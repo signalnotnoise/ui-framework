@@ -1,13 +1,12 @@
 # UI Framework documentation
 
-The framework is a C# class library with a WPF renderer. This index describes the working source; dated verification records below identify the revisions actually tested. V1 adopts the [supported compatibility contract](api-contract.md); publication status is tracked in the [current release record](releases/1.3.0.md).
+The framework is a C# class library with a WPF renderer. This index describes the working source; dated verification records below identify the revisions actually tested. V1 adopts the [supported compatibility contract](api-contract.md); publication status is tracked in the [current release record](releases/1.5.0.md).
 
 ## Start here
 
 | Guide | Covers |
 | --- | --- |
 | [Project quick start](../README.md) | Build, run, project structure, and first view. |
-| [Button tooltips](tooltips.md) | 1.3.0 independent hints, accessibility and native policy. |
 | [Button tooltips](tooltips.md) | 1.3.0 independent hints, accessibility and native policy. |
 | [Shared design tokens](design-tokens.md) | 1.2.0 spacing, typography, radii and icon scales. |
 | [Vector icons](icons.md) | 1.2.0 icon views, icon buttons, ownership and accessibility. |
@@ -18,6 +17,7 @@ The framework is a C# class library with a WPF renderer. This index describes th
 | [Opacity and translation](animation.md) | Destination-based animation, repeating playback, interruption, reduced motion and lifecycle. |
 | [Reusable controls](controls.md) | Tabs, progress, links, overlay layout and text alignment; trees/menus stay native. |
 | [Version 1.4.0 release](releases/1.4.0.md) | Reusable controls and repeating playback: candidate status, validation and publication. |
+| [Version 1.5.0 release](releases/1.5.0.md) | Theme propagation, borders, compact/tab buttons, second-pane SplitPane, opt-in native chrome and focus handles: candidate status, validation and publication. |
 | [Independent package workspace](../samples/PackageWorkspace/README.md) | NuGet-only setup, startup/shutdown and source/binary upgrades. |
 | [Release checklist](releasing.md) | Release status, validation and owner decisions. |
 | [September 24 publication status](publication-status-2026-09-24.md) | Historical source and package gate that first captured the editor timeout. |

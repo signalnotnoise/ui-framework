@@ -80,6 +80,7 @@ internal sealed class Node : IDisposable
             ViewKind.Link => new LinkElement(),
             ViewKind.Tabs => new TabControl(),
             ViewKind.Overlay => new Grid(),
+            ViewKind.Box => new BoxElement(),
             ViewKind.Navigation => new NavigationSurface(snapshot?.Navigation),
             _ => throw new ArgumentOutOfRangeException(nameof(view))
         };
@@ -172,6 +173,7 @@ internal sealed class Node : IDisposable
         if (detached) return;
         detached = true;
         NodeAnimation.GetController(Frame)?.Dispose();
+        NodeFocus.Detach(Frame);
         foreach (var child in Children) child.Detach();
         if (Control is ViewHost host) host.Deactivate();
         if (Control is VirtualListControl list) list.Deactivate();

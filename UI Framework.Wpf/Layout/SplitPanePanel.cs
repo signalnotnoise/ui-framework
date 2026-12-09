@@ -3,7 +3,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using UI_Framework;
 
 namespace UI_Framework.Wpf;
@@ -18,6 +17,7 @@ internal sealed class SplitPanePanel : Grid
     };
     private SplitPaneLayout? layout;
     private bool detached;
+
     internal SplitPanePanel()
     {
         ClipToBounds = true;
@@ -29,8 +29,10 @@ internal sealed class SplitPanePanel : Grid
             if (args.Key is Key.Left or Key.Right or Key.Up or Key.Down) PublishSize();
         };
     }
+
     internal bool IsChrome(UIElement element) => ReferenceEquals(element, splitter);
     internal void Deactivate() { detached = true; layout = null; }
+
     internal void Update(SplitPaneLayout next)
     {
         var previous = layout;
@@ -46,38 +48,73 @@ internal sealed class SplitPanePanel : Grid
         }
         splitter.ResizeDirection = horizontal ? GridResizeDirection.Columns : GridResizeDirection.Rows;
         splitter.Cursor = horizontal ? Cursors.SizeWE : Cursors.SizeNS;
-        splitter.Visibility = next.FirstCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        var anyCollapsed = next.FirstCollapsed || next.SecondCollapsed;
+        splitter.Visibility = anyCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SetColumn(splitter, horizontal ? 1 : 0); SetRow(splitter, horizontal ? 0 : 1);
-        var extent = new GridLength(next.FirstCollapsed ? 0 : Math.Max(next.MinimumFirst, next.FirstExtent));
-        var assignExtent = rebuild || previous!.FirstExtent != next.FirstExtent || previous.FirstCollapsed != next.FirstCollapsed
-            || previous.MinimumFirst != next.MinimumFirst;
-        if (horizontal)
+        var sizeFirst = next.SizedPane == SplitPaneTarget.First;
+        var assignExtent = rebuild || previous!.FirstExtent != next.FirstExtent
+            || previous.FirstCollapsed != next.FirstCollapsed
+            || previous.SecondCollapsed != next.SecondCollapsed
+            || previous.SizedPane != next.SizedPane
+            || previous.MinimumFirst != next.MinimumFirst
+            || previous.MinimumSecond != next.MinimumSecond;
+        var sizedExtent = new GridLength(Math.Max(sizeFirst ? next.MinimumFirst : next.MinimumSecond, next.FirstExtent));
+        var star = new GridLength(1, GridUnitType.Star);
+        var zero = new GridLength(0);
+        SetSlot(horizontal, 1, 0, new GridLength(anyCollapsed ? 0 : 6));
+        if (next.FirstCollapsed)
         {
-            ColumnDefinitions[0].MinWidth = next.FirstCollapsed ? 0 : next.MinimumFirst;
-            ColumnDefinitions[2].MinWidth = next.MinimumSecond;
-            if (assignExtent) ColumnDefinitions[0].Width = extent;
-            ColumnDefinitions[1].Width = new GridLength(next.FirstCollapsed ? 0 : 6);
-            ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+            SetSlot(horizontal, 0, 0, zero);
+            SetSlot(horizontal, 2, next.MinimumSecond, star);
+        }
+        else if (next.SecondCollapsed)
+        {
+            SetSlot(horizontal, 0, next.MinimumFirst, star);
+            SetSlot(horizontal, 2, 0, zero);
+        }
+        else if (sizeFirst)
+        {
+            SetSlot(horizontal, 0, next.MinimumFirst, assignExtent ? sizedExtent : null);
+            SetSlot(horizontal, 2, next.MinimumSecond, star);
         }
         else
         {
-            RowDefinitions[0].MinHeight = next.FirstCollapsed ? 0 : next.MinimumFirst;
-            RowDefinitions[2].MinHeight = next.MinimumSecond;
-            if (assignExtent) RowDefinitions[0].Height = extent;
-            RowDefinitions[1].Height = new GridLength(next.FirstCollapsed ? 0 : 6);
-            RowDefinitions[2].Height = new GridLength(1, GridUnitType.Star);
+            SetSlot(horizontal, 0, next.MinimumFirst, star);
+            SetSlot(horizontal, 2, next.MinimumSecond, assignExtent ? sizedExtent : null);
         }
     }
+
     internal void ArrangeChild(FrameworkElement child, int index)
     {
         var horizontal = layout!.Axis == SplitAxis.Horizontal;
-        SetColumn(child, horizontal ? index * 2 : 0); SetRow(child, horizontal ? 0 : index * 2);
-        child.Visibility = index == 0 && layout.FirstCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SetColumn(child, horizontal ? index * 2 : 0);
+        SetRow(child, horizontal ? 0 : index * 2);
+        var collapsed = (index == 0 && layout.FirstCollapsed) || (index == 1 && layout.SecondCollapsed);
+        child.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void SetSlot(bool horizontal, int index, double min, GridLength? length)
+    {
+        if (horizontal)
+        {
+            var column = ColumnDefinitions[index];
+            column.MinWidth = min;
+            if (length is { } width) column.Width = width;
+        }
+        else
+        {
+            var row = RowDefinitions[index];
+            row.MinHeight = min;
+            if (length is { } height) row.Height = height;
+        }
+    }
+
     private void PublishSize()
     {
-        if (detached || layout is not { FirstCollapsed: false } current) return;
-        var extent = current.Axis == SplitAxis.Horizontal ? ColumnDefinitions[0].ActualWidth : RowDefinitions[0].ActualHeight;
+        if (detached || layout is not { FirstCollapsed: false, SecondCollapsed: false } current) return;
+        var sizeFirst = current.SizedPane == SplitPaneTarget.First;
+        var index = sizeFirst ? 0 : 2;
+        var extent = current.Axis == SplitAxis.Horizontal ? ColumnDefinitions[index].ActualWidth : RowDefinitions[index].ActualHeight;
         if (!double.IsFinite(extent)) return;
         current.Resize(extent);
         if (detached) return;
@@ -85,8 +122,9 @@ internal sealed class SplitPanePanel : Grid
         if (detached) return;
         if (!double.IsFinite(accepted) || accepted < 0) throw new InvalidOperationException("Split pane binding returned an invalid extent.");
         // A binding may normalize or reject a resize without notifying state.
-        var size = new GridLength(Math.Max(current.MinimumFirst, accepted));
-        if (current.Axis == SplitAxis.Horizontal) ColumnDefinitions[0].Width = size;
-        else RowDefinitions[0].Height = size;
+        var minimum = sizeFirst ? current.MinimumFirst : current.MinimumSecond;
+        var size = new GridLength(Math.Max(minimum, accepted));
+        if (current.Axis == SplitAxis.Horizontal) ColumnDefinitions[index].Width = size;
+        else RowDefinitions[index].Height = size;
     }
 }

@@ -3,6 +3,15 @@ UI_Framework.Wpf.AnimationSettings
 UI_Framework.Wpf.NativeStyleScope
 UI_Framework.Wpf.NativeStyleScope.Inherit = 0 -> UI_Framework.Wpf.NativeStyleScope
 UI_Framework.Wpf.NativeStyleScope.PreserveNative = 1 -> UI_Framework.Wpf.NativeStyleScope
+UI_Framework.Wpf.ThemeScope
+UI_Framework.Wpf.ThemeScope.Attach(System.Windows.FrameworkElement! target, bool includeNativeChrome = false) -> void
+UI_Framework.Wpf.ThemeScope.Detach(System.Windows.FrameworkElement! target) -> void
+UI_Framework.Wpf.ThemeScope.Dispose() -> void
+UI_Framework.Wpf.ThemeScope.Effective.get -> UI_Framework.ThemeTokens!
+UI_Framework.Wpf.ThemeScope.IsHighContrast.get -> bool
+UI_Framework.Wpf.ThemeScope.Theme.get -> UI_Framework.ThemeTokens!
+UI_Framework.Wpf.ThemeScope.Theme.set -> void
+UI_Framework.Wpf.ThemeScope.ThemeScope(UI_Framework.ThemeTokens! initialTheme) -> void
 UI_Framework.Wpf.ThemeStyles
 UI_Framework.Wpf.ViewHost
 UI_Framework.Wpf.ViewHost.Dispose() -> void
@@ -22,9 +31,17 @@ UI_Framework.Wpf.WpfUI
 static UI_Framework.Wpf.AnimationSettings.GetIsEnabled(System.Windows.DependencyObject! element) -> bool
 static UI_Framework.Wpf.AnimationSettings.SetIsEnabled(System.Windows.DependencyObject! element, bool value) -> void
 static UI_Framework.Wpf.ThemeStyles.Apply(System.Windows.FrameworkElement! root, UI_Framework.ThemeTokens! theme) -> void
+static UI_Framework.Wpf.ThemeStyles.ApplyNativeChrome(System.Windows.FrameworkElement! root, UI_Framework.ThemeTokens! theme) -> void
 static UI_Framework.Wpf.ThemeStyles.GetAppearance(System.Windows.DependencyObject! target) -> UI_Framework.ButtonStyleKind
+static UI_Framework.Wpf.ThemeStyles.GetCompact(System.Windows.DependencyObject! target) -> bool
+static UI_Framework.Wpf.ThemeStyles.GetIsSelected(System.Windows.DependencyObject! target) -> bool
 static UI_Framework.Wpf.ThemeStyles.SetAppearance(System.Windows.DependencyObject! target, UI_Framework.ButtonStyleKind value) -> void
+static UI_Framework.Wpf.ThemeStyles.SetCompact(System.Windows.DependencyObject! target, bool value) -> void
+static UI_Framework.Wpf.ThemeStyles.SetIsSelected(System.Windows.DependencyObject! target, bool value) -> void
+static UI_Framework.Wpf.ThemeStyles.WithSystemHighContrast(UI_Framework.ThemeTokens! theme, bool? highContrast = null) -> UI_Framework.ThemeTokens!
 static UI_Framework.Wpf.WpfUI.Native<T>(System.Func<T!>! create, System.Action<T!>? update = null, System.Action<T!>? release = null) -> UI_Framework.View!
 static UI_Framework.Wpf.WpfUI.Native<T>(System.Func<T!>! create, UI_Framework.Wpf.NativeStyleScope styleScope, System.Action<T!>? update = null, System.Action<T!>? release = null) -> UI_Framework.View!
 static readonly UI_Framework.Wpf.AnimationSettings.IsEnabledProperty -> System.Windows.DependencyProperty!
 static readonly UI_Framework.Wpf.ThemeStyles.AppearanceProperty -> System.Windows.DependencyProperty!
+static readonly UI_Framework.Wpf.ThemeStyles.CompactProperty -> System.Windows.DependencyProperty!
+static readonly UI_Framework.Wpf.ThemeStyles.IsSelectedProperty -> System.Windows.DependencyProperty!

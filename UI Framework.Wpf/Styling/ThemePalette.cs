@@ -15,6 +15,9 @@ internal sealed class ThemePalette
     private readonly WeakReference<FrameworkElement> root;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
     private readonly Dictionary<string, (SolidColorBrush Brush, Color Normal, ThemeColor Source)> colors = [];
+    private bool lastContrast;
+    private (SolidColorBrush Brush, ThemeColor Source)? highlightBackground;
+    private (SolidColorBrush Brush, ThemeColor Source)? highlightForeground;
 
     static ThemePalette()
     {
@@ -22,17 +25,18 @@ internal sealed class ThemePalette
         SystemEvents.UserPreferenceChanged += (_, _) => RefreshAll();
     }
 
+    internal ThemeTokens SourceTheme { get; }
+
     internal ThemePalette(ThemeTokens theme, FrameworkElement root)
     {
+        SourceTheme = theme;
         this.root = new(root);
+        ValidateStatusColors(theme.Status);
         foreach (var property in typeof(ThemeTokens).GetProperties())
             if (property.PropertyType == typeof(string))
             {
-                var color = (Color)ColorConverter.ConvertFromString((string)property.GetValue(theme)!);
-                var source = new ThemeColor(color);
-                var brush = new SolidColorBrush();
-                System.Windows.Data.BindingOperations.SetBinding(brush, SolidColorBrush.ColorProperty,
-                    new System.Windows.Data.Binding(nameof(ThemeColor.Value)) { Source = source });
+                var color = ParseColor((string)property.GetValue(theme)!);
+                var (brush, source) = CreateBoundBrush(color);
                 colors.Add(property.Name, (brush, color, source));
             }
         lock (Gate)
@@ -44,10 +48,48 @@ internal sealed class ThemePalette
 
     internal SolidColorBrush this[string role] => colors[role].Brush;
 
+    internal SolidColorBrush HighlightBackground =>
+        (highlightBackground ??= CreateBoundBrush(lastContrast ? SystemColors.HighlightColor : colors[nameof(ThemeTokens.Hover)].Normal)).Brush;
+
+    internal SolidColorBrush HighlightForeground =>
+        (highlightForeground ??= CreateBoundBrush(lastContrast ? SystemColors.HighlightTextColor : colors[nameof(ThemeTokens.Ink)].Normal)).Brush;
+
+    internal static void ValidateColors(ThemeTokens theme)
+    {
+        ValidateStatusColors(theme.Status);
+        foreach (var property in typeof(ThemeTokens).GetProperties())
+            if (property.PropertyType == typeof(string))
+                ParseColor((string)property.GetValue(theme)!);
+    }
+
+    private static void ValidateStatusColors(StatusTokens status)
+    {
+        ParseColor(status.Success);
+        ParseColor(status.SuccessSurface);
+        ParseColor(status.Warning);
+        ParseColor(status.WarningSurface);
+        ParseColor(status.Danger);
+        ParseColor(status.DangerSurface);
+        ParseColor(status.Info);
+        ParseColor(status.InfoSurface);
+    }
+
+    private static Color ParseColor(string value) => (Color)ColorConverter.ConvertFromString(value);
+
+    private static (SolidColorBrush Brush, ThemeColor Source) CreateBoundBrush(Color initial)
+    {
+        var source = new ThemeColor(initial);
+        var brush = new SolidColorBrush();
+        System.Windows.Data.BindingOperations.SetBinding(brush, SolidColorBrush.ColorProperty,
+            new System.Windows.Data.Binding(nameof(ThemeColor.Value)) { Source = source });
+        return (brush, source);
+    }
+
     internal void Refresh(bool contrast)
     {
         dispatcher.VerifyAccess();
         if (!root.TryGetTarget(out var scope) || !ReferenceEquals(scope.Resources[ResourceKey], this)) return;
+        lastContrast = contrast;
         scope.SetValue(TextBoxStyles.ContrastProperty, contrast);
         foreach (var (role, entry) in colors)
         {
@@ -61,6 +103,10 @@ internal sealed class ThemePalette
             };
             entry.Source.Value = color;
         }
+        if (highlightBackground is { } bg)
+            bg.Source.Value = contrast ? SystemColors.HighlightColor : colors[nameof(ThemeTokens.Hover)].Normal;
+        if (highlightForeground is { } fg)
+            fg.Source.Value = contrast ? SystemColors.HighlightTextColor : colors[nameof(ThemeTokens.Ink)].Normal;
     }
 
     private static void RefreshAll()

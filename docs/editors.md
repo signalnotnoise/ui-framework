@@ -55,3 +55,18 @@ must still supply enough height for their font and chosen native padding.
 `EditorTests` covers multiline edits, normalization, read-only selection/undo, password rejection and binding replacement, picker options/invalid indices/duplicate labels, disabled state, disposal, and modifier validation. These are offscreen STA tests; visible keyboard, IME, popup, and screen-reader behavior still require interactive verification.
 
 `PickerStyleTests` also creates a hidden native presentation source and verifies light/dark closed and popup chrome, actual item colors, keyboard Down selection, Escape dismissal, binding propagation, and theme scope. It does not replace visible-window accessibility or pointer-interaction review.
+
+## Declarative keyboard focus (1.5.0)
+
+Attach a UI-thread `FocusHandle` with `.Focus(handle)` to focus a retained
+control (`TextField`, `TextEditor`, `PasswordField`, `Button`, `Link`, or
+`WpfUI.Native` island) without walking the WPF visual tree:
+
+- `handle.RequestFocus(selectAll: true)` focuses the target control and selects
+  all text on `TextField`/`TextEditor`/`PasswordField` (or native `TextBox`/
+  `PasswordBox`).
+- If requested before mount or before the control loads, delivery waits until
+  `Loaded`; `handle.ClearPending()` cancels an undelivered request.
+- Each `FocusHandle` may attach to at most one view in a tree. Handles enforce
+  UI-thread affinity and detach on view removal or disposal without retaining
+  disposed `ViewHost` or native controls. See `FocusAndScrollTests`.

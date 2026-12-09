@@ -10,7 +10,7 @@ Declarative C# components, reactive state and native WPF rendering. Requires .NE
 In a .NET 10 WPF application, install the package:
 
 ```powershell
-dotnet add package SignalNotNoise.UI.Wpf --version 1.4.0
+dotnet add package SignalNotNoise.UI.Wpf --version 1.5.0
 ```
 
 In your WPF window constructor, after `InitializeComponent()`:
@@ -54,6 +54,20 @@ and application shutdown remain application-owned. Non-Windows renderers are
 not included. See the repository API contract and release evidence for scope.
 
 See the [source and examples](https://github.com/signalnotnoise/ui-framework), [documentation](https://github.com/signalnotnoise/ui-framework/tree/main/docs), and [issue tracker](https://github.com/signalnotnoise/ui-framework/issues). Licensed under MIT.
+
+## Theme propagation, borders, compact/tab buttons, split panes, native chrome and focus (1.5.0)
+
+`ThemeTokens.Status` adds semantic `StatusTokens`, `ThemeStyles.WithSystemHighContrast`
+maps colors to OS `SystemColors`, and `ThemeScope` propagates reactive and
+High Contrast theme updates over weak element references. Views gain
+`.Border(color, thickness = 1)` and `UI.Box()`; buttons gain `.Compact()`,
+`ButtonStyleKind.Tab`, and `.IsSelected()`; `UI.SplitPane` adds
+`.CollapseSecond()` and `.SplitSizedPane(SplitPaneTarget.Second)`; opt-in
+`ThemeStyles.ApplyNativeChrome(root, theme)` styles WPF `ScrollBar`, `Menu`,
+`ContextMenu`, `MenuItem`, and `ListBoxItem`; and `FocusHandle` / `.Focus(...)`
+delivers declarative keyboard focus and optional text selection. See the
+repository design-token, layout-styling, icon, workspace-layout, and editor
+guides for contracts and limits.
 
 ## Reusable controls and repeating playback (1.4.0)
 

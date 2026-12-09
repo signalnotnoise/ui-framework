@@ -47,6 +47,14 @@ Read [the composition recipe](references/composition.md) for a concrete componen
   in the source checkout, `docs/animation.md`. These APIs require version 1.1.0 or later;
   repeating playback (`RepeatCount`, `AutoReverse`, `Loop`/`Pulse`) requires 1.4.0.
   Verify the consumer has them before using the example.
+- Semantic status colors, High Contrast mapping, reactive theme scope, borders/Box,
+  compact/tab buttons, second-pane SplitPane collapse/sizing, opt-in WPF interop
+  chrome, and focus handles: `StatusTokens`, `ThemeStyles.WithSystemHighContrast`,
+  `ThemeScope`, `ThemeStyles.ApplyNativeChrome`, `.Border(...)`, `UI.Box()`,
+  `.Compact()`, `ButtonStyleKind.Tab`/`.IsSelected()`,
+  `SplitPaneTarget`/`.CollapseSecond()`/`.SplitSizedPane()`, and
+  `FocusHandle`/`.Focus()` require 1.5.0 or later and are absent from 1.4.0 and
+  earlier. Check consumer package version before using them.
 
 ## Design the screen
 
@@ -63,7 +71,7 @@ Reuse existing design tokens and named defaults for colors, spacing, typography,
 - `AdaptiveGrid(minimumColumnWidth, children)` reflows mounted children; it does not virtualize them. Use `VirtualList(rows, height)` with stable keys and a finite viewport for large lists.
 - Text wraps only when measured with finite width. Prefer a constrained `FlexRow` over a long description inside an unbounded `HStack`. Do not hard-code the whole screen to the screenshot dimensions.
 - Use immutable `ThemeTokens` and `ThemeStyles.Apply(host, tokens)` at the WPF boundary. Set root `.Foreground(tokens.Ink).Background(tokens.Canvas)` explicitly: applying styles does not color standalone text or the root surface.
-- `.Width`, `.Height`, `.Padding` and `.Align` describe the outer view frame, not the native button's dimensions, padding or alignment. Declarative Buttons have renderer-local padding and left alignment; an ordinary style padding setter cannot override that local value. For compact/flat icon actions use the compiled `SkillIconToolbarExample` in the [behavioral examples](references/behavior-examples.md), and in a source checkout read `docs/icons.md`. Keep hit-target size separate from icon size, scope any padding handoff to owned buttons, retain the native template's Quiet/focus/hover feedback, and let the application theme owner reapply system surface colors on contrast changes. Allow room for native chrome. Do not invent CSS properties, arbitrary rich-button content factories, unsupported animation APIs or responsive visibility modifiers.
+- `.Width`, `.Height`, `.Padding` and `.Align` describe the outer view frame, not the native button's dimensions, padding or alignment. Declarative non-compact Buttons have renderer-local padding and left alignment; an ordinary style padding setter cannot override that local value. When targeting 1.5.0 or later, add `.Compact()` for zero native padding and stretch alignment inside the frame (`IconButton(...).ButtonStyle(ButtonStyleKind.Quiet).Compact().Width(32).Height(32)`). For 1.2.0–1.4.0 compact/flat icon actions, use the compiled `SkillIconToolbarExample` in the [behavioral examples](references/behavior-examples.md), and in a source checkout read `docs/icons.md`. Keep hit-target size separate from icon size, scope any padding handoff to owned buttons, retain the native template's Quiet/focus/hover feedback, and let the application theme owner reapply system surface colors on contrast changes. Allow room for native chrome. Do not invent CSS properties, arbitrary rich-button content factories, unsupported animation APIs or responsive visibility modifiers.
 - When supported by the consumer, animate explicit opacity/translation destinations
   with a property mask and reusable immutable timing specification. Keep targets
   in state; let WPF clocks interpolate. Mount/recycle settles immediately, opacity

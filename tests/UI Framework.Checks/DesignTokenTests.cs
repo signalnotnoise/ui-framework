@@ -21,7 +21,10 @@ public sealed class DesignTokenTests
         Assert.AreSame(first.Typography, second.Typography);
         Assert.AreSame(first.Radii, second.Radii);
         Assert.AreSame(first.Icons, second.Icons);
-        var changed = first with { Spacing = first.Spacing with { Medium = 18 }, Typography = first.Typography with { Body = 20 } };
+        Assert.AreSame(first.Status, second.Status);
+        var changed = first with { Spacing = first.Spacing with { Medium = 18 }, Typography = first.Typography with { Body = 20 }, Status = first.Status with { Danger = "#FF0000" } };
+        Assert.AreEqual("#B42318", first.Status.Danger);
+        Assert.AreEqual("#FF0000", changed.Status.Danger);
         Assert.AreEqual(12d, first.Spacing.Medium);
         Assert.AreEqual(18d, changed.Spacing.Medium);
         Assert.AreEqual(16d, Text("Default").TextSize);
@@ -132,5 +135,29 @@ public sealed class DesignTokenTests
         host.Refresh(); TestVisualTree.Layout(host);
         Assert.AreSame(text, TestVisualTree.Find<TextBlock>(host).Single());
         Assert.AreEqual(26d, text.FontSize);
+    });
+
+    [TestMethod]
+    public void StatusTokensValidateNullWhitespaceAndInvalidColorsBeforeApplyingResources() => StaTestRunner.Run(() =>
+    {
+        var root = new StackPanel();
+        ThemeStyles.Apply(root, new ThemeTokens());
+        var previousButton = root.Resources[typeof(Button)];
+        Assert.ThrowsException<ArgumentNullException>(() => ThemeStyles.Apply(root, new ThemeTokens { Status = null! }));
+        Assert.AreSame(previousButton, root.Resources[typeof(Button)]);
+        foreach (var property in typeof(StatusTokens).GetProperties().Where(p => p.PropertyType == typeof(string)))
+        {
+            var blank = new StatusTokens();
+            property.SetValue(blank, " ");
+            Assert.ThrowsException<ArgumentException>(() => ThemeStyles.Apply(root, new ThemeTokens { Status = blank }), property.Name);
+            Assert.AreSame(previousButton, root.Resources[typeof(Button)]);
+
+            var invalidColor = new StatusTokens();
+            property.SetValue(invalidColor, "not-a-color");
+            Assert.ThrowsException<FormatException>(() => ThemeStyles.Apply(root, new ThemeTokens { Status = invalidColor }), property.Name);
+            Assert.ThrowsException<FormatException>(() => ThemeStyles.ApplyNativeChrome(root, new ThemeTokens { Status = invalidColor }), property.Name);
+            Assert.ThrowsException<FormatException>(() => ThemeStyles.WithSystemHighContrast(new ThemeTokens { Status = invalidColor }, highContrast: false), property.Name);
+            Assert.AreSame(previousButton, root.Resources[typeof(Button)]);
+        }
     });
 }

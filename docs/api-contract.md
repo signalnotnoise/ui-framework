@@ -12,6 +12,11 @@ part of this tested support claim.
 ## Supported surface
 
 Source-only additions are recorded in `PublicAPI.Unshipped.txt` until released.
+Version 1.5.0 adds semantic `StatusTokens` (`ThemeTokens.Status`),
+`ThemeStyles.WithSystemHighContrast`, `ThemeScope`, `ThemeStyles.ApplyNativeChrome`,
+`View.Border`/`BorderSpec`, `UI.Box()`, `View.Compact()`, `ButtonStyleKind.Tab`,
+`View.IsSelected()`, `SplitPaneTarget`/`View.CollapseSecond()`/`View.SplitSizedPane()`,
+and `FocusHandle`/`View.Focus()`; these additions are not available in published 1.4.0.
 Version 1.4.0 adds [reusable controls](controls.md) (Tabs, Progress, Link,
 Overlay, text content alignment) and [repeating animation playback](animation.md#repeating-playback-fw-014);
 both are additive and not available in published 1.3.0. Trees and menus remain

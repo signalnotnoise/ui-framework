@@ -16,14 +16,25 @@ FlexRow(
 
 `Align(horizontal, vertical)` positions the view's frame within its allocated space. Each axis accepts Stretch, Start, Center, or End; defaults are Stretch. Width/Height constrain the frame independently of alignment.
 
-Frame sizing does not assign native control dimensions. In particular, declarative
-Buttons are left-aligned and have renderer-local native padding. A wider frame
-does not guarantee a wider native button, and outer `.Padding(0)` does not clear
-native padding. Native local values also outrank ordinary style setters. For
-compact icon actions, distinguish frame size, native hit target, native content
-padding and icon viewport; see the [scoped toolbar recipe](icons.md#compact-and-flat-icon-buttons).
-It preserves the existing sizing contract and native feedback rather than making
-all Buttons stretch or changing their defaults.
+Frame sizing does not assign native control dimensions unless opt-in `.Compact()`
+is set on a `Button` (see [icons](icons.md#compact-and-flat-icon-buttons)). In
+particular, declarative non-compact Buttons are left-aligned and have
+renderer-local native padding. A wider frame does not guarantee a wider native
+button, and outer `.Padding(0)` does not clear native padding. Native local
+values also outrank ordinary style setters.
+
+## Borders, Box, and vertical-only Scroll (1.5.0)
+
+- `.Border(color, thickness = 1)` applies a uniform frame border color and
+  thickness (`null` or `0` clears it; blank/negative/invalid colors fail
+  validation before mutating the retained tree).
+- `UI.Box()` creates a lightweight non-focusable, non-hit-testable rectangular
+  frame (`BoxElement`) for color swatches, rounded circles (`CornerRadius`),
+  full-width 1-DIP dividers and flexible spacers (`.Flex(1)`).
+- `UI.Scroll(content)` enables automatic vertical scrolling and disables
+  horizontal scrolling (`HorizontalScrollBarVisibility = Disabled`), so finite
+  viewports constrain `Picker`s and wrapping `Text` rather than measuring at
+  infinite width.
 
 ## Adaptive columns
 
@@ -55,9 +66,29 @@ ThemeStyles.Apply(host, theme); // UI_Framework.Wpf
 
 ThemeTokens is an immutable core record for canvas, surface, text, interaction colors, control radius, and control padding. Sample views consume the surface and typography colors; scoped WPF Button, TextBox, PasswordBox, ComboBox and CheckBox styles consume the control tokens. Apply another theme at the same boundary to replace these styles. Application-wide resources are not modified. Local WPF property values can override style values using standard WPF precedence.
 
-`ButtonStyle(Primary | Secondary | Quiet)` chooses button appearance. The native templates provide hover, pressed, keyboard-focus, and disabled feedback. `IsEnabled(false)` disables the entire view subtree. Text fields retain native editing and get hover/focus borders. Explicit Foreground on a native control overrides the theme; removing it restores theme precedence. Scrollbar styling remains native. Screen-entry transitions are documented under [navigation](navigation.md); opacity/translation targets are covered by [animation](animation.md); there is no responsive visibility API.
+`ButtonStyle(Primary | Secondary | Quiet | Tab)` chooses button appearance, and
+`.IsSelected(bool)` marks active/selected state (with an accent bottom indicator
+and surface fill on `Tab` buttons, and hover/accent border feedback on `Quiet`
+and `Secondary`). `.Compact(bool)` opts a declarative button into zero native
+padding, stretch alignment inside its frame and no 36-DIP automatic minimum
+height while preserving template states. The native templates provide hover,
+pressed, keyboard-focus, and disabled feedback. `IsEnabled(false)` disables the
+entire view subtree. Text fields retain native editing and get hover/focus
+borders. Explicit Foreground on a native control overrides the theme; removing
+it restores theme precedence.
 
-The scoped Button template presents native `Content`, including panels containing labels and interactive controls, through a `ContentPresenter`. It forwards `ContentTemplate`, `ContentTemplateSelector`, and `ContentStringFormat` using WPF's normal template selection. Ordinary string labels retain wrapping and inherited theme foreground. Application-owned visuals and explicit or implicit data templates retain their own wrapping policy. This does not add a declarative rich-button API; native compositions remain application-owned. Menus, context menus and scrollbars still need application styles.
+For standard WPF interop controls outside declarative views, opt into
+`ThemeStyles.ApplyNativeChrome(root, theme)` (1.5.0) alongside
+`ThemeStyles.Apply` to install scoped `ScrollBar`, `Menu`, `ContextMenu`,
+`MenuItem`, separator and `ListBoxItem` templates driven by `ThemeTokens` and
+contrast-aware `ThemePalette` highlights (`PreserveNative` islands also isolate
+`ScrollBar`). For reactive/application-wide theme and High Contrast updates across
+multiple hosts without manual `WeakReference` lists, coordinate hosts with
+`ThemeScope` and `ThemeStyles.WithSystemHighContrast`. Screen-entry transitions
+are documented under [navigation](navigation.md); opacity/translation targets are
+covered by [animation](animation.md); there is no responsive visibility API.
+
+The scoped Button template presents native `Content`, including panels containing labels and interactive controls, through a `ContentPresenter`. It forwards `ContentTemplate`, `ContentTemplateSelector`, and `ContentStringFormat` using WPF's normal template selection. Ordinary string labels retain wrapping and inherited theme foreground. Application-owned visuals and explicit or implicit data templates retain their own wrapping policy. This does not add a declarative rich-button API; native compositions remain application-owned. Menus, context menus, scrollbars and ListBoxItems require opt-in `ThemeStyles.ApplyNativeChrome(root, theme)` or application styles.
 
 Since `0.1.0-alpha.5`: button chrome now binds to the native control's
 `Padding`, including local overrides and live bindings. Without an override,
@@ -91,8 +122,10 @@ be used inside application-owned native content; they are not a declarative
 framework validation API.
 
 Keep a visible label and place a short, actionable message near the affected
-field, such as "Error: Enter a release name before saving." Use ordinary readable
-theme text; color can supplement the wording but must not carry the error alone.
+field, such as "Error: Enter a release name before saving." `theme.Status`
+provides semantic status colors (`Success`, `Warning`, `Danger`, `Info` and
+surfaces) that `ThemeStyles.WithSystemHighContrast` maps cleanly in contrast
+mode; color can supplement the wording but must not carry the error alone.
 Update the input's `AccessibilityLabel` with relevant error context and clear or
 replace both visible and accessible text after correction. This provides a field
 description, not a live-region announcement guarantee. Explain disabled actions.
