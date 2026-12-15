@@ -1,7 +1,10 @@
-# Reusable controls (1.4.0)
+# Reusable controls (1.4.0; scoped theme styles in 1.6.0)
 
 Tabs, progress, links, overlay layout and text content alignment require 1.4.0
-and are not in the 1.3.0 NuGet package. Core descriptions
+and are not in the 1.3.0 NuGet package. Scoped `ThemeStyles.Apply` styling for
+`Tabs`, `Progress`, and `Link` plus explicit `Link.Foreground(...)` and
+`PreserveNative` isolation for `Hyperlink` target `1.6.0` (prepared in source;
+not in published `1.5.0`). Core descriptions
 contain no WPF types; each control maps to the native WPF control named below,
 so templates, keyboard interaction and UI Automation peers come from WPF.
 
@@ -25,9 +28,14 @@ binding, even though the native routed event bubbles. Out-of-range values displa
 page without changing the binding, including through first presentation, where
 the native control would otherwise auto-select the first page. Pages stay mounted when not selected, so
 component and control state inside a page is retained across tab switches;
-the native presenter only loads the selected page's visuals. Page identity
-follows the content view's key, or position when unkeyed. At least one page
+the native presenter only loads the selected page's visuals. Page identity follows the content view's key, or position when unkeyed. At least one page
 with a non-null title is required.
+
+With `ThemeStyles.Apply` (`1.6.0`, not in published `1.5.0`), `TabControl` and `TabItem` receive
+scoped templates (`TabStyles`) styled from `ThemeTokens` (`Surface`, `Ink`, `Muted`,
+`Border`, `Hover`, `Accent`, `Focus`) while retaining native keyboard navigation,
+selection state, and disabled foregrounds; `WpfUI.Native(..., NativeStyleScope.PreserveNative)`
+isolates both `TabControl` and `TabItem`. See `ReusableControlThemeTests`.
 
 ## Progress
 
@@ -42,6 +50,11 @@ descriptions are rejected before the retained tree changes. The native
 automation peer exposes the RangeValue pattern. Give the view an
 AccessibilityLabel when the surrounding text does not name what is progressing.
 
+With `ThemeStyles.Apply` (`1.6.0`, not in published `1.5.0`), `ProgressBar` receives a scoped
+template (`ProgressBarStyles`) preserving `PART_Track`, `PART_Indicator`, and
+`PART_GlowRect` while driving track, border, fill, indeterminate glow, and disabled
+states from `ThemeTokens`; `PreserveNative` isolates `ProgressBar`.
+
 ## Link
 
 ```csharp
@@ -52,6 +65,13 @@ A Link is a native WPF Hyperlink inside its text element: hyperlink
 presentation, keyboard focus/activation and the automation Invoke pattern are
 native. Use a Button for a primary command and a Link for navigation-style
 actions. `IsEnabled(false)` disables it through the frame like other views.
+
+With `ThemeStyles.Apply` (`1.6.0`, not in published `1.5.0`), `Hyperlink` receives a scoped
+style (`LinkStyles`) using `Accent`, `AccentHover`, `Muted` when disabled, and
+underline decoration. Explicit `.Foreground(color)` overrides the scoped link brush
+and clearing it restores theme precedence. `Link` also honors `.SingleLine()` and
+font modifiers (`FontWeight`, `FontFamily`, `Monospace`), and `PreserveNative`
+isolates `Hyperlink`.
 
 ## Overlay
 

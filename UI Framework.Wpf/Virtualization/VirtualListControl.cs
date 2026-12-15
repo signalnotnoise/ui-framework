@@ -7,6 +7,7 @@ namespace UI_Framework.Wpf;
 // WPF supplies variable-height measurement, pixel scrolling, viewport caching and recycling.
 internal sealed class VirtualListControl : ItemsControl, IDisposable
 {
+    private const double UnboundedFallbackHeight = 300;
     private Dictionary<string, VirtualRow> rows = [];
     private readonly VirtualRowCollection ordered = new();
     private double gap;
@@ -32,6 +33,13 @@ internal sealed class VirtualListControl : ItemsControl, IDisposable
         Template = new ControlTemplate(typeof(ItemsControl)) { VisualTree = scroll };
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         ItemsSource = ordered;
+    }
+
+    protected override Size MeasureOverride(Size constraint)
+    {
+        if (!double.IsFinite(constraint.Height))
+            constraint = new Size(constraint.Width, double.IsFinite(ActualHeight) && ActualHeight > 0 ? ActualHeight : UnboundedFallbackHeight);
+        return base.MeasureOverride(constraint);
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new VirtualListAutomationPeer(this);

@@ -1,6 +1,10 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Interop;
 using UI_Framework;
 using UI_Framework.Wpf;
 using static UI_Framework.UI;
@@ -181,5 +185,262 @@ public sealed class EditorTests
         var view = Picker(options, new State<int>(0));
         options[0] = "after";
         Assert.AreEqual("before", view.Options[0]);
+    }
+
+    [TestMethod]
+    public void TextFieldOnSubmitInvokesLatestCallbackHandlesEnterAndPreservesBinding() => StaTestRunner.Run(() =>
+    {
+        var text = new State<string>("initial");
+        var submitted = new List<string>();
+        var useSecond = new State<bool>(false);
+        var clear = new State<bool>(false);
+        var writes = 0;
+        var binding = new Binding<string>(() => text.Value, value => { writes++; text.Value = value.Trim(); });
+
+        using var host = new ViewHost(() =>
+        {
+            var field = TextField(binding);
+            if (!clear.Value)
+                field = field.OnSubmit(useSecond.Value
+                    ? () => submitted.Add("second:" + text.Value)
+                    : () => submitted.Add("first:" + text.Value));
+            return field;
+        });
+        using var source = new HwndSource(new HwndSourceParameters("TextField OnSubmit regression")
+        { Width = 400, Height = 120, PositionX = -10000, PositionY = -10000, WindowStyle = unchecked((int)0x80000000) });
+        source.RootVisual = host;
+        TestVisualTree.Layout(host);
+
+        var input = TestVisualTree.Find<TextBox>(host).Single();
+        input.Text = "  query text  ";
+        input.Select(2, 5);
+        Assert.AreEqual(1, writes);
+        Assert.AreEqual("query text", text.Value);
+
+        var tab = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Tab) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(tab);
+        Assert.IsFalse(tab.Handled);
+        Assert.AreEqual(0, submitted.Count);
+
+        var imeKey = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.ImeProcessed) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(imeKey);
+        Assert.IsFalse(imeKey.Handled);
+        Assert.AreEqual(0, submitted.Count);
+
+        var preHandled = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent, Handled = true };
+        input.RaiseEvent(preHandled);
+        Assert.AreEqual(0, submitted.Count);
+
+        var enter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(enter);
+        Assert.IsTrue(enter.Handled);
+        CollectionAssert.AreEqual(new[] { "first:query text" }, submitted);
+        Assert.AreEqual("query text", text.Value);
+        Assert.AreEqual(1, writes);
+
+        useSecond.Value = true;
+        TestVisualTree.Flush();
+        Assert.AreSame(input, TestVisualTree.Find<TextBox>(host).Single());
+        Assert.AreEqual(2, input.SelectionStart);
+        Assert.AreEqual(5, input.SelectionLength);
+
+        var secondEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(secondEnter);
+        Assert.IsTrue(secondEnter.Handled);
+        CollectionAssert.AreEqual(new[] { "first:query text", "second:query text" }, submitted);
+
+        clear.Value = true;
+        TestVisualTree.Flush();
+        Assert.AreSame(input, TestVisualTree.Find<TextBox>(host).Single());
+        var afterClear = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(afterClear);
+        Assert.IsFalse(afterClear.Handled);
+        Assert.AreEqual(2, submitted.Count);
+    });
+
+    [TestMethod]
+    public void TextFieldOnSubmitRespectsEnabledStateReadOnlyAndDisposal() => StaTestRunner.Run(() =>
+    {
+        var text = new State<string>("ready");
+        var directEnabled = new State<bool>(true);
+        var ancestorEnabled = new State<bool>(true);
+        var readOnly = new State<bool>(false);
+        var includeField = new State<bool>(true);
+        var submits = 0;
+
+        using var host = new ViewHost(() => VStack(
+            includeField.Value
+                ? TextField(text).IsEnabled(directEnabled.Value).IsReadOnly(readOnly.Value).OnSubmit(() => submits++)
+                : Text("removed")
+        ).IsEnabled(ancestorEnabled.Value));
+        using var source = new HwndSource(new HwndSourceParameters("TextField OnSubmit enabled/disposal regression")
+        { Width = 400, Height = 120, PositionX = -10000, PositionY = -10000, WindowStyle = unchecked((int)0x80000000) });
+        source.RootVisual = host;
+        TestVisualTree.Layout(host);
+
+        var input = TestVisualTree.Find<TextBox>(host).Single();
+
+        directEnabled.Value = false;
+        TestVisualTree.Flush();
+        var disabledEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(disabledEnter);
+        Assert.IsFalse(disabledEnter.Handled);
+        Assert.AreEqual(0, submits);
+
+        directEnabled.Value = true;
+        ancestorEnabled.Value = false;
+        TestVisualTree.Flush();
+        var ancestorDisabledEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(ancestorDisabledEnter);
+        Assert.IsFalse(ancestorDisabledEnter.Handled);
+        Assert.AreEqual(0, submits);
+
+        ancestorEnabled.Value = true;
+        readOnly.Value = true;
+        TestVisualTree.Flush();
+        var readOnlyEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(readOnlyEnter);
+        Assert.IsTrue(readOnlyEnter.Handled);
+        Assert.AreEqual(1, submits);
+        Assert.AreEqual("ready", text.Value);
+
+        includeField.Value = false;
+        TestVisualTree.Flush();
+        var removedEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        input.RaiseEvent(removedEnter);
+        Assert.IsFalse(removedEnter.Handled);
+        Assert.AreEqual(1, submits);
+
+        includeField.Value = true;
+        TestVisualTree.Flush();
+        var reattachedInput = TestVisualTree.Find<TextBox>(host).Single();
+        host.Dispose();
+        var disposedEnter = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+        reattachedInput.RaiseEvent(disposedEnter);
+        Assert.IsFalse(disposedEnter.Handled);
+        Assert.AreEqual(1, submits);
+
+        var refs = CreateAndDisposeSubmittingHost();
+        for (var i = 0; i < 4 && refs.Any(r => r.IsAlive); i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+        Assert.IsFalse(refs[0].IsAlive, "Disposed ViewHost with OnSubmit must collect.");
+        Assert.IsFalse(refs[1].IsAlive, "Disposed TextBox with OnSubmit must collect.");
+        Assert.IsFalse(refs[2].IsAlive, "Submit target must collect after host disposal.");
+    });
+
+    [TestMethod]
+    public void TextFieldOnSubmitIgnoresEnterDuringActiveImeCompositionAndSubmitsAfterCommit() => StaTestRunner.Run(() =>
+    {
+        var text = new State<string>("");
+        var submits = 0;
+        using var host = new ViewHost(() => TextField(text).OnSubmit(() => submits++));
+        var window = new Window { Content = host, Width = 400, Height = 160, Left = -10000, Top = -10000, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            window.Activate();
+            TestVisualTree.Layout(host);
+
+            var input = TestVisualTree.Find<TextBox>(host).Single();
+            Assert.IsTrue(input.Focus());
+            var source = PresentationSource.FromVisual(input);
+            Assert.IsNotNull(source);
+
+            var composition = new TrackedTextComposition(input);
+            TextCompositionManager.StartComposition(composition);
+            composition.Update("確定");
+
+            var duringComposition = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+            input.RaiseEvent(duringComposition);
+            Assert.IsFalse(duringComposition.Handled);
+            Assert.AreEqual(0, submits);
+
+            var imeDuringComposition = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.ImeProcessed) { RoutedEvent = Keyboard.KeyDownEvent };
+            input.RaiseEvent(imeDuringComposition);
+            Assert.IsFalse(imeDuringComposition.Handled);
+            Assert.AreEqual(0, submits);
+
+            composition.Complete();
+            TestVisualTree.Flush();
+            Assert.AreEqual("確定", text.Value);
+            Assert.AreEqual(0, submits);
+
+            var afterCommit = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+            input.RaiseEvent(afterCommit);
+            Assert.IsTrue(afterCommit.Handled);
+            Assert.AreEqual(1, submits);
+
+            var canceledComposition = new TrackedTextComposition(input);
+            TextCompositionManager.StartComposition(canceledComposition);
+            canceledComposition.Update("仮");
+            Keyboard.ClearFocus();
+            Assert.IsTrue(input.Focus());
+
+            var afterFocusReset = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Return) { RoutedEvent = Keyboard.KeyDownEvent };
+            input.RaiseEvent(afterFocusReset);
+            Assert.IsTrue(afterFocusReset.Handled);
+            Assert.AreEqual(2, submits);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [TestMethod]
+    public void TextEditorRejectsOnSubmitAndPreservesMultilineNewlines() => StaTestRunner.Run(() =>
+    {
+        var editorState = new State<string>("line one");
+        var fieldState = new State<string>("single");
+        Assert.ThrowsException<InvalidOperationException>(() => TextEditor(editorState).OnSubmit(() => { }));
+        Assert.ThrowsException<InvalidOperationException>(() => PasswordField(new State<string>("")).OnSubmit(() => { }));
+        Assert.ThrowsException<InvalidOperationException>(() => Text("hello").OnSubmit(() => { }));
+        Assert.ThrowsException<InvalidOperationException>(() => Button("go", () => { }).OnSubmit(() => { }));
+
+        using var host = new ViewHost(() => VStack(
+            TextEditor(editorState).Height(120),
+            TextField(fieldState)
+        ));
+        var window = new Window { Content = host, Width = 400, Height = 240, Left = -10000, Top = -10000, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            TestVisualTree.Layout(host);
+            var boxes = TestVisualTree.Find<TextBox>(host).ToArray();
+            var editor = boxes[0];
+            var field = boxes[1];
+            Assert.IsTrue(editor.AcceptsReturn);
+            Assert.IsFalse(field.AcceptsReturn);
+
+            editor.Focus();
+            editor.CaretIndex = editor.Text.Length;
+            EditingCommands.EnterParagraphBreak.Execute(null, editor);
+            TestVisualTree.Flush();
+            Assert.IsTrue(editorState.Value.Contains('\n'));
+
+            field.Focus();
+            field.CaretIndex = field.Text.Length;
+            EditingCommands.EnterParagraphBreak.Execute(null, field);
+            TestVisualTree.Flush();
+            Assert.AreEqual("single", fieldState.Value);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference[] CreateAndDisposeSubmittingHost()
+    {
+        var target = new State<int>(0);
+        var host = new ViewHost(() => TextField(new State<string>("search")).OnSubmit(() => target.Value++));
+        var input = (TextBox)((Border)host.Content).Child;
+        host.Dispose();
+        return [new WeakReference(host), new WeakReference(input), new WeakReference(target)];
     }
 }

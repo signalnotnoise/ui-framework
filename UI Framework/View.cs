@@ -55,6 +55,12 @@ public sealed record View(ViewKind Kind)
     public bool IsCompact { get => extras?.IsCompact ?? false; init => extras = ((extras ?? ViewExtras.Default) with { IsCompact = value }).Normalize(); }
     public bool Selected { get => extras?.Selected ?? false; init => extras = ((extras ?? ViewExtras.Default) with { Selected = value }).Normalize(); }
     public FocusHandle? FocusTarget { get => extras?.FocusTarget; init => extras = ((extras ?? ViewExtras.Default) with { FocusTarget = value }).Normalize(); }
+    /// <summary>Single-line TextField submit callback invoked on unmodified Enter when not composing IME input.</summary>
+    public Action? Submit { get => extras?.Submit; init => extras = ((extras ?? ViewExtras.Default) with { Submit = value }).Normalize(); }
+    public string? PlaceholderText { get => extras?.PlaceholderText; init => extras = ((extras ?? ViewExtras.Default) with { PlaceholderText = value }).Normalize(); }
+    public FontWeightKind? TextWeight { get => extras?.TextWeight; init => extras = ((extras ?? ViewExtras.Default) with { TextWeight = value }).Normalize(); }
+    public string? TextFontFamily { get => extras?.TextFontFamily; init => extras = ((extras ?? ViewExtras.Default) with { TextFontFamily = value }).Normalize(); }
+    public bool SingleLineText { get => extras?.SingleLineText ?? false; init => extras = ((extras ?? ViewExtras.Default) with { SingleLineText = value }).Normalize(); }
     public View Opacity(double value) => WithMotion((Motion ?? ViewMotion.Default) with { Opacity = value });
     public View Translate(double x, double y) => WithMotion((Motion ?? ViewMotion.Default) with { X = x, Y = y });
     public View Animate(AnimationProperties properties, AnimationSpec? animation) =>
@@ -92,6 +98,24 @@ public sealed record View(ViewKind Kind)
     public View Spacing(double value) => this with { Gap = Dimension(value) };
     public View Padding(double value) => this with { Inset = value };
     public View FontSize(double value) => this with { TextSize = value };
+    public View FontWeight(FontWeightKind? weight) => weight is null or FontWeightKind.Regular or FontWeightKind.Medium or FontWeightKind.SemiBold or FontWeightKind.Bold
+        ? this with { TextWeight = weight }
+        : throw new ArgumentOutOfRangeException(nameof(weight));
+    public View FontFamily(string? family)
+    {
+        if (family is null) return this with { TextFontFamily = null };
+        ArgumentException.ThrowIfNullOrWhiteSpace(family);
+        return this with { TextFontFamily = family };
+    }
+    public View Monospace(bool monospace = true) => this with { TextFontFamily = monospace ? TypographyTokens.MonospaceFontFamily : null };
+    /// <summary>Renders Text or Link on a single line with character-ellipsis truncation instead of wrapping.</summary>
+    public View SingleLine(bool singleLine = true) => Kind is ViewKind.Text or ViewKind.Link
+        ? this with { SingleLineText = singleLine }
+        : throw new InvalidOperationException("SingleLine applies only to text and link views.");
+    /// <summary>Displays hint text inside an empty TextField, TextEditor, or PasswordField without changing the bound string.</summary>
+    public View Placeholder(string? text) => Kind is ViewKind.TextField or ViewKind.TextEditor or ViewKind.PasswordField
+        ? this with { PlaceholderText = string.IsNullOrEmpty(text) ? null : text }
+        : throw new InvalidOperationException("Placeholder applies only to text inputs.");
     public View Width(double value) => this with { DesiredWidth = Dimension(value) };
     public View Height(double value) => this with { DesiredHeight = Dimension(value) };
     public View Background(string color) => this with { BackgroundColor = color };
@@ -113,6 +137,10 @@ public sealed record View(ViewKind Kind)
         ? this with { Selected = selected } : throw new InvalidOperationException("IsSelected applies only to buttons.");
     /// <summary>Attaches a UI-thread focus handle to request native keyboard focus on this control.</summary>
     public View Focus(FocusHandle? handle) => this with { FocusTarget = handle };
+    /// <summary>Attaches or clears a submit callback invoked on unmodified Enter in a single-line TextField.</summary>
+    public View OnSubmit(Action? submit) => Kind == ViewKind.TextField
+        ? this with { Submit = submit }
+        : throw new InvalidOperationException("OnSubmit applies only to single-line text fields.");
     /// <summary>Collapses or restores the second pane of a SplitPane while keeping both panes mounted.</summary>
     public View CollapseSecond(bool collapsed = true) => Kind == ViewKind.SplitPane && SplitLayout is { } split
         ? this with { SplitLayout = split with { SecondCollapsed = collapsed } }

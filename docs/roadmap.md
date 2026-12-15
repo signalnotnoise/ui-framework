@@ -28,7 +28,7 @@ Keep large lists responsive by mounting only rows near the visible viewport. Cur
 | Focus and editing | Retain the active editor while WPF keeps its container; finish composition through the original provider before detachment, then save logical state/selection. Physical IME acceptance was subsequently confirmed October 29; see the manual record. |
 | Lifecycle | Distinguish offscreen virtualization from actual data removal, with documented hook behavior. |
 | Recycling | Prevent a recycled native control from writing through the previous item's binding. |
-| Accessibility | Published since alpha.6: logical row peers support offscreen discovery/realization; lifetime wrappers no longer interrupt Tab traversal. FW-006 manual acceptance is recorded in [the October 29 record](manual-acceptance-2026-10-29.md); later peer-cache cleanup is unpublished. |
+| Accessibility | Published since alpha.6: logical row peers support offscreen discovery/realization; lifetime wrappers no longer interrupt Tab traversal. FW-006 manual acceptance is recorded in [the October 29 record](manual-acceptance-2026-10-29.md); later peer-cache cleanup shipped in 1.0.0. |
 
 ## Original implementation sequence (completed)
 

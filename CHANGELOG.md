@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 — December 15, 2026
+
+Prepared local release candidate (uncommitted on `main`; not yet committed,
+pushed, or published on NuGet.org — see [release status](docs/releases/1.6.0.md)).
+
+- FW-008: add `View.OnSubmit(Action?)` (`View.Submit`) for single-line
+  `TextField` Enter submission with IME composition awareness, callback
+  replacement, disabled/read-only semantics, and clean detach/disposal.
+- FW-049: style 1.4.0 reusable controls (`TabControl`/`TabItem`, `ProgressBar`,
+  `Hyperlink`) in `ThemeStyles.Apply` via `TabStyles`, `ProgressBarStyles`, and
+  `LinkStyles`, honor explicit `.Foreground(...)` overrides on `UI.Link`, and
+  isolate `Hyperlink` in `PreserveNative` islands.
+- FW-050: add fill-height `UI.VirtualList(IEnumerable<View> rows)` overload so
+  virtualized lists fill finite `Dock`/`FlexColumn`/`SplitPane` parents without a
+  fixed pixel height and fall back cleanly in unbounded containers.
+- FW-051: add `.Placeholder(string?)` (`InputPlaceholder`/`PlaceholderText`) for
+  `TextField`/`TextEditor`/`PasswordField`, `FontWeightKind`/`.FontWeight(FontWeightKind?)`,
+  `.FontFamily(string?)`/`.Monospace(bool)` (`TypographyTokens.MonospaceFontFamily`),
+  and `.SingleLine(bool)` truncation for `Text` and `Link`.
+
 ## 1.5.0 — December 9, 2026
 
 - FW-042: add `StatusTokens` on `ThemeTokens.Status`,

@@ -4,17 +4,17 @@
     "net10.0-windows7.0": {
       "SignalNotNoise.UI.Wpf": {
         "type": "Direct",
-        "requested": "[1.0.0, 1.0.0]",
-        "resolved": "1.0.0",
-        "contentHash": "9LSCjyT9IMJw4EYk4M1El4me1vj8rLhfzVDSvuiSMI8+6XrBOji8L0nzQXmb6DzkPF4Dp3VWihMpqFomivuLRw==",
+        "requested": "[1.5.0, 1.5.0]",
+        "resolved": "1.5.0",
+        "contentHash": "E7fp2nZtgdIuSh2Pc9lSvzxr93t9xA6e4sz0ZSuf9UE5U8+LufUSk+kWqYSUwrf5StpaSv8b/O3FsZETaw7riA==",
         "dependencies": {
-          "SignalNotNoise.UI": "1.0.0"
+          "SignalNotNoise.UI": "1.5.0"
         }
       },
       "SignalNotNoise.UI": {
         "type": "Transitive",
-        "resolved": "1.0.0",
-        "contentHash": "c34Ep3nBPeZZhyrRPN+7XodApi4isYx+ngiRsgVrI56Pw00r12FnsLpITLIhT2R6xavu4St54YmmqHF62d40Lg=="
+        "resolved": "1.5.0",
+        "contentHash": "i/8tcyCWaoBiiL+bP/g/hZ3AI6Vc3rHYuCuA4hV0iCr4I8U0r0Bx1gRGKbdM5qC13gcyB94R0GfYWwqr4lVzJg=="
       }
     }
   }

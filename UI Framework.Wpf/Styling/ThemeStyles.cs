@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Media;
 using UI_Framework;
 
@@ -73,6 +74,11 @@ public static class ThemeStyles
             resources[typeof(ComboBox)] = PickerStyles.Create(BaseStyle(typeof(ComboBox), tokens, palette), tokens, palette);
             resources[typeof(CheckBox)] = ToggleStyles.Create(tokens, palette);
             resources[typeof(IconButtonContent)] = IconButtonContent.CreateStyle(tokens.Icons);
+            resources[typeof(TabControl)] = TabStyles.CreateTabControl(tokens, palette);
+            resources[typeof(TabItem)] = TabStyles.CreateTabItem(tokens, palette);
+            resources[typeof(ProgressBar)] = ProgressBarStyles.Create(tokens, palette);
+            resources[typeof(Hyperlink)] = LinkStyles.Create(palette);
+            resources[typeof(PlaceholderText)] = PlaceholderText.CreateStyle(palette);
         });
     }
 

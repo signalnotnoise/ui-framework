@@ -10,7 +10,7 @@ Declarative C# components, reactive state and native WPF rendering. Requires .NE
 In a .NET 10 WPF application, install the package:
 
 ```powershell
-dotnet add package SignalNotNoise.UI.Wpf --version 1.5.0
+dotnet add package SignalNotNoise.UI.Wpf --version 1.6.0
 ```
 
 In your WPF window constructor, after `InitializeComponent()`:
@@ -54,6 +54,18 @@ and application shutdown remain application-owned. Non-Windows renderers are
 not included. See the repository API contract and release evidence for scope.
 
 See the [source and examples](https://github.com/signalnotnoise/ui-framework), [documentation](https://github.com/signalnotnoise/ui-framework/tree/main/docs), and [issue tracker](https://github.com/signalnotnoise/ui-framework/issues). Licensed under MIT.
+
+## Text submission, themed controls, fill-height virtualization, placeholders and typography (1.6.0)
+
+`TextField.OnSubmit(Action?)` handles unmodified Enter submission with IME
+composition awareness. `ThemeStyles.Apply` now styles `UI.Tabs`, `UI.Progress`/
+`UI.ProgressIndeterminate`, and `UI.Link` (`Hyperlink` also honors explicit
+`.Foreground(...)` overrides and `PreserveNative` isolation). `UI.VirtualList(rows)`
+adds a parent-filled overload for `Dock`/`FlexColumn`/`SplitPane` viewports.
+Inputs add `.Placeholder(string?)`, text and links add `.SingleLine(bool)`, and
+views gain `FontWeightKind`/`.FontWeight(FontWeightKind?)`, `.FontFamily(string?)`,
+and `.Monospace(bool)`. See the repository editor, control, virtualization, and
+layout/styling guides for full contracts.
 
 ## Theme propagation, borders, compact/tab buttons, split panes, native chrome and focus (1.5.0)
 

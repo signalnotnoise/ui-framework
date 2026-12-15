@@ -15,6 +15,7 @@ public sealed class ViewHost : ContentControl, IDisposable
     }
 
     private static readonly bool ignoreMemo = AppContext.TryGetSwitch("UI_Framework.IgnoreMemo", out var enabled) && enabled;
+    private static readonly Dictionary<string, FontFamily> fontFamilies = new(StringComparer.Ordinal);
     private readonly ViewSession session;
     private Node? root;
     private NodeSnapshot? initialSnapshot;
@@ -128,6 +129,16 @@ public sealed class ViewHost : ContentControl, IDisposable
                 throw new InvalidOperationException("Compact applies only to buttons.");
             if (view.Selected && view.Kind != ViewKind.Button)
                 throw new InvalidOperationException("IsSelected applies only to buttons.");
+            if (view.Submit is not null && view.Kind != ViewKind.TextField)
+                throw new InvalidOperationException("OnSubmit applies only to single-line text fields.");
+            if (view.PlaceholderText is not null && view.Kind is not (ViewKind.TextField or ViewKind.TextEditor or ViewKind.PasswordField))
+                throw new InvalidOperationException("Placeholder applies only to text inputs.");
+            if (view.SingleLineText && view.Kind is not (ViewKind.Text or ViewKind.Link))
+                throw new InvalidOperationException("SingleLine applies only to text and link views.");
+            if (view.TextWeight is { } weight && weight is not (FontWeightKind.Regular or FontWeightKind.Medium or FontWeightKind.SemiBold or FontWeightKind.Bold))
+                throw new InvalidOperationException("View contains an unknown font weight.");
+            if (view.TextFontFamily is not null && string.IsNullOrWhiteSpace(view.TextFontFamily))
+                throw new InvalidOperationException("FontFamily cannot be empty or whitespace.");
             if (view.FrameBorder is { } border)
             {
                 if (!border.IsValid)
@@ -175,8 +186,9 @@ public sealed class ViewHost : ContentControl, IDisposable
             throw new InvalidOperationException("Use WpfUI.Native<T>() without declarative children for a native WPF island.");
         if (view.Kind == ViewKind.Navigation && (view.Children.Count == 0 || view.Children.Any(child => string.IsNullOrEmpty(child.Key))))
             throw new InvalidOperationException("Navigation requires at least one uniquely keyed screen.");
-        if (view.Kind == ViewKind.VirtualList && (!double.IsFinite(view.DesiredHeight) || view.DesiredHeight <= 0))
-            throw new InvalidOperationException("VirtualList requires a finite, positive viewport height.");
+        if (view.Kind == ViewKind.VirtualList && !double.IsNaN(view.DesiredHeight)
+            && (!double.IsFinite(view.DesiredHeight) || view.DesiredHeight <= 0))
+            throw new InvalidOperationException("VirtualList requires a finite, positive viewport height or a finite parent viewport.");
         if (view.Kind == ViewKind.Scroll && view.Children.Count != 1)
             throw new InvalidOperationException("A Scroll view requires exactly one child.");
         if (view.Kind == ViewKind.SplitPane)
@@ -308,6 +320,44 @@ public sealed class ViewHost : ContentControl, IDisposable
                     if (view.ForegroundColor is null) native.ClearValue(Control.ForegroundProperty);
                     else native.Foreground = Brush(view.ForegroundColor);
                 }
+                else if (node.Control is LinkElement linkElement)
+                {
+                    if (view.ForegroundColor is null) linkElement.Link.ClearValue(TextElement.ForegroundProperty);
+                    else linkElement.Link.Foreground = Brush(view.ForegroundColor);
+                }
+            }
+            if (view.HasExtras || previous.HasExtras)
+            {
+                if ((view.TextWeight is not null || previous.TextWeight is not null)
+                    && (created || previous.TextWeight != view.TextWeight))
+                {
+                    if (view.TextWeight is null)
+                    {
+                        node.Frame.ClearValue(TextElement.FontWeightProperty);
+                        if (node.Control is Control weightControl) weightControl.ClearValue(Control.FontWeightProperty);
+                    }
+                    else
+                    {
+                        var fontWeight = ResolveFontWeight(view.TextWeight.Value);
+                        TextElement.SetFontWeight(node.Frame, fontWeight);
+                        if (node.Control is Control weightControl) weightControl.FontWeight = fontWeight;
+                    }
+                }
+                if ((view.TextFontFamily is not null || previous.TextFontFamily is not null)
+                    && (created || previous.TextFontFamily != view.TextFontFamily))
+                {
+                    if (view.TextFontFamily is null)
+                    {
+                        node.Frame.ClearValue(TextElement.FontFamilyProperty);
+                        if (node.Control is Control familyControl) familyControl.ClearValue(Control.FontFamilyProperty);
+                    }
+                    else
+                    {
+                        var fontFamily = ResolveFontFamily(view.TextFontFamily);
+                        TextElement.SetFontFamily(node.Frame, fontFamily);
+                        if (node.Control is Control familyControl) familyControl.FontFamily = fontFamily;
+                    }
+                }
             }
             switch (node.Control)
             {
@@ -315,7 +365,7 @@ public sealed class ViewHost : ContentControl, IDisposable
                     icon.Update(view.Icon!, view.TextSize);
                     break;
                 case LinkElement link:
-                    link.Update(view.Content, view.TextSize, view.TextAlignment);
+                    link.Update(view.Content, view.TextSize, view.TextAlignment, view.SingleLineText);
                     break;
                 case ProgressBar progress:
                     var progressSpec = view.Progress!;
@@ -349,6 +399,10 @@ public sealed class ViewHost : ContentControl, IDisposable
                         _ => System.Windows.TextAlignment.Left
                     };
                     if (text.TextAlignment != textAlignment) text.TextAlignment = textAlignment;
+                    var textWrapping = view.SingleLineText ? TextWrapping.NoWrap : TextWrapping.Wrap;
+                    if (text.TextWrapping != textWrapping) text.TextWrapping = textWrapping;
+                    var textTrimming = view.SingleLineText ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+                    if (text.TextTrimming != textTrimming) text.TextTrimming = textTrimming;
                     break;
                 case Button button:
                     // Content is object-valued: equal labels can be distinct string instances.
@@ -389,6 +443,12 @@ public sealed class ViewHost : ContentControl, IDisposable
                         }
                         finally { node.Updating = false; }
                     }
+                    if (view.Kind == ViewKind.TextField && (view.HasExtras || previous.HasExtras)
+                        && (view.Submit is not null || previous.Submit is not null))
+                        TextFieldSubmit.Patch(node, view.Submit);
+                    if ((view.HasExtras || previous.HasExtras)
+                        && (view.PlaceholderText is not null || previous.PlaceholderText is not null))
+                        InputPlaceholder.Patch(node, view);
                     break;
                 case PasswordBox password:
                     if (!password.FontSize.Equals(view.TextSize)) password.FontSize = view.TextSize;
@@ -396,6 +456,9 @@ public sealed class ViewHost : ContentControl, IDisposable
                     node.Updating = true;
                     try { if (password.Password != view.Content) password.Password = view.Content; }
                     finally { node.Updating = false; }
+                    if ((view.HasExtras || previous.HasExtras)
+                        && (view.PlaceholderText is not null || previous.PlaceholderText is not null))
+                        InputPlaceholder.Patch(node, view);
                     break;
                 case ComboBox picker:
                     if (!picker.FontSize.Equals(view.TextSize)) picker.FontSize = view.TextSize;
@@ -614,6 +677,24 @@ public sealed class ViewHost : ContentControl, IDisposable
             ? new Thickness(0, 0, 0, index < count - 1 ? gap : 0)
             : new Thickness(0, 0, index < count - 1 ? gap : 0, 0);
         if (element.Margin != margin) element.Margin = margin;
+    }
+
+    private static FontWeight ResolveFontWeight(FontWeightKind weight) => weight switch
+    {
+        FontWeightKind.Medium => FontWeights.Medium,
+        FontWeightKind.SemiBold => FontWeights.SemiBold,
+        FontWeightKind.Bold => FontWeights.Bold,
+        _ => FontWeights.Regular
+    };
+
+    private static FontFamily ResolveFontFamily(string family)
+    {
+        if (!fontFamilies.TryGetValue(family, out var resolved))
+        {
+            resolved = new FontFamily(family);
+            fontFamilies.Add(family, resolved);
+        }
+        return resolved;
     }
 
     private static Brush? Brush(string? color)

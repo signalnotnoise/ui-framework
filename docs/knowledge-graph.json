@@ -115,20 +115,25 @@
       "id": "editors",
       "label": "Text editors, passwords and selectors",
       "status": "implemented",
-      "summary": "Core describes bound multiline text, masked passwords, indexed pickers, and FocusHandle keyboard-focus handles (FW-047). WPF owns native editing, read-only selection, bounded undo, theme integration, feedback suppression, lazy NodeFocus attachment/selection, and vertical-only Scroll clamping.",
+      "summary": "Core describes bound multiline text, masked passwords, indexed pickers, FW-008 single-line TextField.OnSubmit, FW-051 .Placeholder(string?) hints on TextField/TextEditor/PasswordField, and FocusHandle keyboard-focus handles (FW-047). WPF owns native editing, read-only selection, bounded undo, theme integration, feedback suppression, lazy TextFieldSubmit Enter/IME handling, lazy InputPlaceholder/PlaceholderText overlay with HelpText and focus preservation, lazy NodeFocus attachment/selection, and vertical-only Scroll clamping.",
       "sources": [
         "UI Framework/UI.cs",
         "UI Framework/View.cs",
+        "UI Framework/ViewExtras.cs",
         "UI Framework/ViewKind.cs",
         "UI Framework/Controls/FocusHandle.cs",
         "UI Framework.Wpf/Rendering/Node.cs",
         "UI Framework.Wpf/Rendering/NodeFocus.cs",
+        "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+        "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+        "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
         "UI Framework.Wpf/ViewHost.cs",
         "UI Framework.Wpf/Styling/ThemeStyles.cs",
         "tests/UI Framework.Checks/EditorTests.cs",
         "tests/UI Framework.Checks/CompactInputTests.cs",
         "tests/UI Framework.Checks/PickerStyleTests.cs",
         "tests/UI Framework.Checks/FocusAndScrollTests.cs",
+        "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
         "UI Framework.Wpf/Styling/PickerStyles.cs",
         "docs/editors.md"
       ]
@@ -137,13 +142,14 @@
       "id": "layoutstyle",
       "label": "Responsive layout and scoped styling",
       "status": "implemented",
-      "summary": "Core defines weighted rows/columns, docking, split panes (with first or second sizing and collapse), adaptive grids, alignment, Box primitives, frame borders, compact/tab button modifiers, and theme tokens including semantic StatusTokens. WPF owns measurement, native splitter input, templates, interaction states, ThemeStyles.WithSystemHighContrast, ThemeScope weak propagation, and opt-in ApplyNativeChrome for ScrollBar/Menu/ContextMenu/MenuItem/ListBoxItem. Applications own native content, pane sizing, validation rules, and data templates. Version 1.5.0 (FW-042 through FW-047) additions pack sparse View metadata in ViewExtras and pass 272 checks plus 32/32 performance checks against both 05b4340 and accepted baseline 78c88fb.",
+      "summary": "Core defines weighted rows/columns, docking, split panes (with first or second sizing and collapse), adaptive grids, alignment, Box primitives, frame borders, compact/tab button modifiers, FW-051 typography modifiers (FontWeightKind, .FontWeight, .FontFamily, .Monospace, .SingleLine), and theme tokens including semantic StatusTokens. WPF owns measurement, native splitter input, templates, interaction states, ThemeStyles.WithSystemHighContrast, ThemeScope weak propagation, opt-in ApplyNativeChrome for ScrollBar/Menu/ContextMenu/MenuItem/ListBoxItem, and FW-049 scoped ThemeStyles.Apply templates for TabControl/TabItem, ProgressBar, Hyperlink, and PlaceholderText. Applications own native content, pane sizing, validation rules, and data templates. Version 1.5.0 (FW-042 through FW-047) additions pack sparse View metadata in ViewExtras and pass 272 checks plus 32/32 performance checks against both 05b4340 and accepted baseline 78c88fb; post-1.5.0 source-only FW-049..FW-051 pass 282 checks and 32/32 performance checks against both eab7af3 and 78c88fb.",
       "sources": [
         "UI Framework/Layout/ViewAlignment.cs",
         "UI Framework/Styling/ThemeTokens.cs",
         "UI Framework/Styling/StatusTokens.cs",
         "UI Framework/Styling/BorderSpec.cs",
         "UI Framework/Styling/ButtonStyleKind.cs",
+        "UI Framework/Styling/FontWeightKind.cs",
         "UI Framework.Wpf/Layout/AdaptivePanel.cs",
         "UI Framework/Layout/SplitAxis.cs",
         "UI Framework/Layout/SplitPaneTarget.cs",
@@ -158,6 +164,10 @@
         "UI Framework.Wpf/Styling/MenuStyles.cs",
         "UI Framework.Wpf/Styling/MenuChromeStyleSelector.cs",
         "UI Framework.Wpf/Styling/ListBoxItemStyles.cs",
+        "UI Framework.Wpf/Styling/TabStyles.cs",
+        "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+        "UI Framework.Wpf/Styling/LinkStyles.cs",
+        "UI Framework.Wpf/Rendering/PlaceholderText.cs",
         "UI Framework.Wpf/Styling/ButtonContentPresenter.cs",
         "tests/UI Framework.Checks/CompactButtonTests.cs",
         "tests/UI Framework.Checks/CompactAndTabButtonTests.cs",
@@ -173,6 +183,8 @@
         "tests/UI Framework.Checks/ThemePropagationTests.cs",
         "tests/UI Framework.Checks/FrameBorderAndBoxTests.cs",
         "tests/UI Framework.Checks/NativeChromeStyleTests.cs",
+        "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+        "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
         "UI Framework.Wpf/Styling/ThemeColor.cs",
         "docs/accessibility-2026-10-28.md",
         "docs/contrast-allocation-investigation-2026-10-28.md",
@@ -231,6 +243,7 @@
         "UI Framework/ViewExtras.cs",
         "UI Framework/UI.cs",
         "UI Framework/Controls/FocusHandle.cs",
+        "UI Framework/Styling/FontWeightKind.cs",
         "docs/api-contract.md",
         "tools/Test-ApiCompatibility.ps1",
         "UI Framework/UI Framework.csproj",
@@ -566,8 +579,9 @@
       "id": "virtualization",
       "label": "List virtualization",
       "status": "partial",
-      "summary": "WPF owns logical ordering and realization; VirtualRowPresenter owns composition, focus and snapshots. VirtualRowCollection uses row-embedded AVL links, root-verified membership and a mutation-invalidated successor cursor. Removal/disposal sever links. Empty mounts omit the permutation buffer but retain per-row notifications; optional component/focus snapshots share sparse storage. Guarded moves preserve active-editor safeguards. FW-007 is complete locally: 159 tests, 15 visual checks, 21 stress assertions and actual-window validation pass. Seven-pair 10,000-row mounts save 680,216 bytes versus the guard and 22,416 versus phase one; large reorder gains remain. Broad alpha.6 comparison is 31/32 with editor mount +14.74%; a same-binary control and separate 8/8 editor confirmation preserve and contextualize that failure, not erase it. Mixed updates improve 51.04%, allocations 20.09%. Initial-Reset batching was rejected for first-update Gen 1 pauses. Source hashes and archived evidence are verified. Budgets and accepted revision are unchanged. User confirmed passing physical IME/contrast checks on October 29, closing FW-005/FW-006; exact provider/build and logs were not supplied.",
+      "summary": "WPF owns logical ordering and realization; VirtualRowPresenter owns composition, focus and snapshots. VirtualRowCollection uses row-embedded AVL links, root-verified membership and a mutation-invalidated successor cursor. Removal/disposal sever links. Empty mounts omit the permutation buffer but retain per-row notifications; optional component/focus snapshots share sparse storage. Guarded moves preserve active-editor safeguards. Post-1.5.0 FW-050 adds UI.VirtualList(IEnumerable<View>) for parent-filled viewports (Dock, FlexColumn, SplitPane) with VirtualListControl.MeasureOverride clamping infinite vertical measure to positive ActualHeight or 300 DIP. FW-007 is complete locally: 159 tests, 15 visual checks, 21 stress assertions and actual-window validation pass. Seven-pair 10,000-row mounts save 680,216 bytes versus the guard and 22,416 versus phase one; large reorder gains remain. Broad alpha.6 comparison is 31/32 with editor mount +14.74%; a same-binary control and separate 8/8 editor confirmation preserve and contextualize that failure, not erase it. Mixed updates improve 51.04%, allocations 20.09%. Initial-Reset batching was rejected for first-update Gen 1 pauses. Source hashes and archived evidence are verified. Budgets and accepted revision are unchanged. User confirmed passing physical IME/contrast checks on October 29, closing FW-005/FW-006; exact provider/build and logs were not supplied.",
       "sources": [
+        "UI Framework/UI.cs",
         "UI Framework.Wpf/Virtualization/VirtualListControl.cs",
         "UI Framework.Wpf/Virtualization/VirtualListAutomationPeer.cs",
         "UI Framework.Wpf/Virtualization/VirtualRowAutomationPeer.cs",
@@ -627,7 +641,7 @@
       "id": "reusablecontrols",
       "label": "Reusable controls",
       "status": "implemented",
-      "summary": "FW-013 (prepared for 1.4.0, December 4, 2026): core Tabs/Progress/Link descriptions and Overlay layout map to native WPF TabControl, ProgressBar, Hyperlink and a single-cell Grid, so templates, keyboard and automation peers stay native. Tabs reuse picker-style positional selection read-back; pages stay mounted with key/positional identity while only the selected page loads visually. Progress uses an immutable ProgressSpec validated like other view state. TextAlign/ContentAlignment aligns Text/Link content while Align keeps placing the frame. Overlay stacks children in one shared cell in declaration order, enabling concentric compositions such as PulseIndicatorExample. ViewKind grows by append-only Progress/Link/Tabs/Overlay values; ViewHost validates each kind's state before patching. Trees, menus, charts and dials stay on native interop by decision until a consumer gap is demonstrated. Review follow-up fixes: PatchTabs commits its child list before removed-page cleanup and releases added/removed pages exactly once when cleanup throws, and the Tabs selection handler ignores bubbled SelectionChanged from nested selectors.",
+      "summary": "FW-013 (prepared for 1.4.0, December 4, 2026): core Tabs/Progress/Link descriptions and Overlay layout map to native WPF TabControl, ProgressBar, Hyperlink and a single-cell Grid, so templates, keyboard and automation peers stay native. Tabs reuse picker-style positional selection read-back; pages stay mounted with key/positional identity while only the selected page loads visually. Progress uses an immutable ProgressSpec validated like other view state. TextAlign/ContentAlignment aligns Text/Link content while Align keeps placing the frame. Overlay stacks children in one shared cell in declaration order, enabling concentric compositions such as PulseIndicatorExample. ViewKind grows by append-only Progress/Link/Tabs/Overlay values; ViewHost validates each kind's state before patching. Trees, menus, charts and dials stay on native interop by decision until a consumer gap is demonstrated. Review follow-up fixes: PatchTabs commits its child list before removed-page cleanup and releases added/removed pages exactly once when cleanup throws, and the Tabs selection handler ignores bubbled SelectionChanged from nested selectors. Post-1.5.0 FW-049 adds scoped ThemeStyles.Apply styling (TabStyles, ProgressBarStyles, LinkStyles), explicit Link.Foreground(...) override and clear semantics, and PreserveNative Hyperlink isolation.",
       "sources": [
         "UI Framework/Controls/ProgressSpec.cs",
         "UI Framework/Controls/TabPage.cs",
@@ -637,8 +651,13 @@
         "UI Framework/ViewKind.cs",
         "UI Framework.Wpf/Rendering/LinkElement.cs",
         "UI Framework.Wpf/Rendering/Node.cs",
+        "UI Framework.Wpf/Styling/TabStyles.cs",
+        "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+        "UI Framework.Wpf/Styling/LinkStyles.cs",
+        "UI Framework.Wpf/Interop/NativeStyleResources.cs",
         "UI Framework.Wpf/ViewHost.cs",
         "tests/UI Framework.Checks/ReusableControlsTests.cs",
+        "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
         "tests/UI Framework.Checks/Probes/ThrowingUnmountProbe.cs",
         "docs/controls.md"
       ]
@@ -818,7 +837,7 @@
       "id": "release",
       "label": "Version 1 publication and verification",
       "status": "implemented",
-      "summary": "Version 1.0.0 published November 15, 2026 from cbd85b8 after detailed acceptance a1d2ed6 and upstream integration e1aad81. Validate 43719989593 and Publish NuGet 43721319796 both pass correctness/package and 32/32 hosted performance checks against unchanged baseline 78c88fb and budgets. Local v1 Release passes 176 tests; local seven-pair accepted-baseline diagnostics pass 32/32 with 231 measured inputs matching candidate. Independent local-package and public-package alpha.7-to-v1 campaigns each pass 14 source/binary upgrade processes; public installed DLL hashes match exact uploaded packages and all 168 host/editor probes collect. Smaller public full-list update timing increases 8.28% remain preserved as diagnostics, not hidden or promoted to a gate. Both libraries and symbols are accepted and publicly indexed. PackageWorkspace now pins 1.0.0 and passes fresh locked restore. Detailed release chronology and three raw-evidence archives have SHA256 manifests. FW-028 is complete. An obsolete final preview paragraph survived in the immutable 1.0.0 embedded README; source text and the stable documentation guard are corrected, and FW-029 tracks shipping the correction in the next package version. FW-025 diagnostics and FW-026 physical Narrator revalidation remain user-deferred after v1. Historical alpha.6/alpha.7 publication and scoped manual/memory evidence remain linked without claiming new physical checks or universal performance/memory guarantees. FW-031 uses local full-pushed-range path review to authorize a [skip performance] tip commit marker. Push workflow skips the performance job before runner allocation; it trusts the marker. Unmarked pushes, all PRs, manual Validate and publication retain full comparisons. The performance-only marker retains correctness and package checks. FW-032 adds a stricter locally checked [docs only] push marker that skips Windows/performance runners while retaining graph/reference/tooling checks. Code/tool/test changes do not qualify; PR/manual/publication gates ignore both markers. November 20: FW-036 prepares 1.1.0 from the animation branch, whose exact bcdbe9f candidate passed Validate 44620484678 including 32/32 performance checks. Published 1.1.0 from 7c1fff5: Validate 44698350780 and Publish NuGet 44698350462 each pass 32/32 hosted checks against unchanged baseline and budgets. Fresh public animation installation and 14 source/binary upgrade processes pass; public DLL/README and installed assembly hashes match hosted artifacts. FW-036 and FW-029 are complete. Raw local/public and hosted evidence is preserved in docs/release-evidence/1.1.0; noisy public upgrade timing increases remain diagnostic. FW-039 published 1.2.0 from 5be84d6 on November 20: Validate 44865868498 and Publish NuGet 44867087790 each pass 32/32 hosted checks; the exact candidate also passes 32/32 locally against unchanged accepted baseline and budgets. Release passes 212 tests and sample/stress/cleanup checks. Local/public upgrades each pass 14 processes; public package DLL/README and installed assembly hashes match hosted artifacts. Both libraries and symbols were accepted; raw evidence and positive diagnostic upgrade timing changes are preserved. Version 1.3.0 published November 21 from 9aad40d (v1.3.0): FW-040 button tooltips and FW-041 compact icon guidance. Validate 44954454614 and Publish NuGet 44955746224 pass all gates and 32 performance checks each. Local release has 229 tests; local/CI upgrades pass 14 processes each. Fresh public restore, installed DLL and README provenance verified. Budgets/baseline unchanged. Version 1.4.0 published December 4, 2026 from 05b4340 after Validate and Publish NuGet passed all gates including 32/32 hosted performance checks; FW-013 reusable controls and FW-014 repeating playback shipped to NuGet.org. Version 1.5.0 (FW-042 through FW-047; FW-048 deferred) prepared December 9, 2026 with 272 tests, API guards, local package smoke and 32/32 local comparisons against 05b4340 and unchanged accepted baseline 78c88fb; publication remains conditional on exact-commit hosted Validate and Publish NuGet gates.",
+      "summary": "Version 1.0.0 published November 15, 2026 from cbd85b8 after detailed acceptance a1d2ed6 and upstream integration e1aad81. Validate 43719989593 and Publish NuGet 43721319796 both pass correctness/package and 32/32 hosted performance checks against unchanged baseline 78c88fb and budgets. Local v1 Release passes 176 tests; local seven-pair accepted-baseline diagnostics pass 32/32 with 231 measured inputs matching candidate. Independent local-package and public-package alpha.7-to-v1 campaigns each pass 14 source/binary upgrade processes; public installed DLL hashes match exact uploaded packages and all 168 host/editor probes collect. Smaller public full-list update timing increases 8.28% remain preserved as diagnostics, not hidden or promoted to a gate. Both libraries and symbols are accepted and publicly indexed. PackageWorkspace now pins 1.0.0 and passes fresh locked restore. Detailed release chronology and three raw-evidence archives have SHA256 manifests. FW-028 is complete. An obsolete final preview paragraph survived in the immutable 1.0.0 embedded README; source text and the stable documentation guard are corrected, and FW-029 tracks shipping the correction in the next package version. FW-025 diagnostics and FW-026 physical Narrator revalidation remain user-deferred after v1. Historical alpha.6/alpha.7 publication and scoped manual/memory evidence remain linked without claiming new physical checks or universal performance/memory guarantees. FW-031 uses local full-pushed-range path review to authorize a [skip performance] tip commit marker. Push workflow skips the performance job before runner allocation; it trusts the marker. Unmarked pushes, all PRs, manual Validate and publication retain full comparisons. The performance-only marker retains correctness and package checks. FW-032 adds a stricter locally checked [docs only] push marker that skips Windows/performance runners while retaining graph/reference/tooling checks. Code/tool/test changes do not qualify; PR/manual/publication gates ignore both markers. November 20: FW-036 prepares 1.1.0 from the animation branch, whose exact bcdbe9f candidate passed Validate 44620484678 including 32/32 performance checks. Published 1.1.0 from 7c1fff5: Validate 44698350780 and Publish NuGet 44698350462 each pass 32/32 hosted checks against unchanged baseline and budgets. Fresh public animation installation and 14 source/binary upgrade processes pass; public DLL/README and installed assembly hashes match hosted artifacts. FW-036 and FW-029 are complete. Raw local/public and hosted evidence is preserved in docs/release-evidence/1.1.0; noisy public upgrade timing increases remain diagnostic. FW-039 published 1.2.0 from 5be84d6 on November 20: Validate 44865868498 and Publish NuGet 44867087790 each pass 32/32 hosted checks; the exact candidate also passes 32/32 locally against unchanged accepted baseline and budgets. Release passes 212 tests and sample/stress/cleanup checks. Local/public upgrades each pass 14 processes; public package DLL/README and installed assembly hashes match hosted artifacts. Both libraries and symbols were accepted; raw evidence and positive diagnostic upgrade timing changes are preserved. Version 1.3.0 published November 21 from 9aad40d (v1.3.0): FW-040 button tooltips and FW-041 compact icon guidance. Validate 44954454614 and Publish NuGet 44955746224 pass all gates and 32 performance checks each. Local release has 229 tests; local/CI upgrades pass 14 processes each. Fresh public restore, installed DLL and README provenance verified. Budgets/baseline unchanged. Version 1.4.0 published December 4, 2026 from 05b4340 after Validate 47376784986 and Publish NuGet 47379719808 passed all gates including 32/32 hosted performance checks; FW-013 reusable controls and FW-014 repeating playback shipped to NuGet.org. Version 1.5.0 published December 9, 2026 from eab7af3 after Validate 48376169813 and Publish NuGet 48402275565 passed all gates including 32/32 hosted performance checks; FW-042 through FW-047 shipped to NuGet.org (FW-048 deferred), and a December 15 isolated NuGet.org public-restore smoke check passed with exact hosted-vs-public SHA-256 parity on Core/WPF DLLs and embedded READMEs. Version 1.6.0 candidate (FW-008, FW-049..FW-051) is prepared locally on main with 282 passing tests, PublicAPI.Shipped.txt promotion, refreshed 1.6.0 skill references, 32/32 paired benchmarks against both eab7af3 and accepted baseline 78c88fb, and PackageWorkspace upgraded from 1.0.0 to published 1.5.0 (Phase 2 bump to 1.6.0 queued after NuGet publication).",
       "sources": [
         "Directory.Build.props",
         "global.json",
@@ -863,7 +882,8 @@
         "docs/releases/1.3.0.md",
         "docs/release-evidence/1.3.0/manifest.json",
         "docs/releases/1.4.0.md",
-        "docs/releases/1.5.0.md"
+        "docs/releases/1.5.0.md",
+        "docs/releases/1.6.0.md"
       ]
     },
     {
@@ -1569,5 +1589,5 @@
       "to": "agentskill"
     }
   ],
-  "releaseVersion": "1.5.0"
+  "releaseVersion": "1.6.0"
 }

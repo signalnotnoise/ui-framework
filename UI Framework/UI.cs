@@ -150,6 +150,12 @@ public static class UI
         };
     }
     public static View Scroll(View content) => new(ViewKind.Scroll) { Children = [content] };
+    /// <summary>Keyed rows that fill a finite parent viewport (such as Dock center or FlexColumn).</summary>
+    public static View VirtualList(IEnumerable<View> rows)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        return new(ViewKind.VirtualList) { Children = rows.ToArray() };
+    }
     /// <summary>Keyed rows with a finite viewport. Only visible rows and a scroll buffer mount.</summary>
     public static View VirtualList(IEnumerable<View> rows, double height) =>
         new View(ViewKind.VirtualList) { Children = rows.ToArray() }.Height(height);

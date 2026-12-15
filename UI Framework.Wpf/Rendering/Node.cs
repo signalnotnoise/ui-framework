@@ -174,6 +174,8 @@ internal sealed class Node : IDisposable
         detached = true;
         NodeAnimation.GetController(Frame)?.Dispose();
         NodeFocus.Detach(Frame);
+        if (View.Kind == ViewKind.TextField) TextFieldSubmit.Detach(Frame);
+        if (View.Kind is ViewKind.TextField or ViewKind.TextEditor or ViewKind.PasswordField) InputPlaceholder.Detach(Frame);
         foreach (var child in Children) child.Detach();
         if (Control is ViewHost host) host.Deactivate();
         if (Control is VirtualListControl list) list.Deactivate();

@@ -55,6 +55,11 @@ public sealed class ViewValidationTests
             using var host = new ViewHost(() => UI.SplitPane(UI.Text("first"), UI.Text("second"), new State<double>(100)).SplitSizedPane(target));
             Assert.IsNotNull(host.Content);
         }
+        foreach (var weight in Enum.GetValues<FontWeightKind>())
+        {
+            using var host = new ViewHost(() => UI.Text("weight").FontWeight(weight));
+            Assert.IsNotNull(host.Content);
+        }
     });
 
     [TestMethod]
@@ -73,6 +78,7 @@ public sealed class ViewValidationTests
                 UI.Text("invalid") with { ButtonAppearance = (ButtonStyleKind)value },
                 UI.Text("invalid") with { TextAlignment = (ContentAlignment)value },
                 UI.Text("invalid") with { Transition = (NavigationTransition)value },
+                UI.Text("invalid") with { TextWeight = (FontWeightKind)value },
                 UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)) with
                 {
                     SplitLayout = new(100, _ => { }, () => 100) { SizedPane = (SplitPaneTarget)value }
@@ -114,6 +120,13 @@ public sealed class ViewValidationTests
             view with { FrameBorder = new BorderSpec("#123456", double.NaN) },
             UI.Text("not button") with { IsCompact = true },
             UI.Text("not button") with { Selected = true },
+            UI.TextEditor(new State<string>("")) with { Submit = () => { } },
+            UI.PasswordField(new State<string>("")) with { Submit = () => { } },
+            view with { Submit = () => { } },
+            view with { PlaceholderText = "bad" },
+            view with { TextWeight = (FontWeightKind)99 },
+            view with { TextFontFamily = " " },
+            UI.Button("a", () => { }) with { SingleLineText = true },
             UI.SplitPane(UI.Text("a"), UI.Text("b"), new State<double>(100)) with
             {
                 SplitLayout = new(100, _ => { }, () => 100, FirstCollapsed: true) { SecondCollapsed = true }
@@ -162,5 +175,19 @@ public sealed class ViewValidationTests
         var cleared = decorated.Border(null).Compact(false).IsSelected(false).Focus(null).Tooltip(null);
         Assert.AreEqual(baseline, cleared);
         Assert.AreEqual(baseline.GetHashCode(), cleared.GetHashCode());
+
+        var field = UI.TextField(new State<string>("query"));
+        var clearedSubmit = field.OnSubmit(() => { }).OnSubmit(null);
+        Assert.AreEqual(field, clearedSubmit);
+        Assert.AreEqual(field.GetHashCode(), clearedSubmit.GetHashCode());
+
+        var clearedTypography = UI.Text("label").FontWeight(FontWeightKind.Bold).Monospace().SingleLine()
+            .FontWeight(null).FontFamily(null).SingleLine(false);
+        Assert.AreEqual(UI.Text("label"), clearedTypography);
+        Assert.AreEqual(UI.Text("label").GetHashCode(), clearedTypography.GetHashCode());
+
+        var clearedPlaceholder = field.Placeholder("Search").Placeholder(null);
+        Assert.AreEqual(field, clearedPlaceholder);
+        Assert.AreEqual(field.GetHashCode(), clearedPlaceholder.GetHashCode());
     }
 }

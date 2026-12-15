@@ -24,7 +24,7 @@ internal sealed class LinkElement : TextBlock
     internal event EventHandler? Activated;
     internal Hyperlink Link => link;
 
-    internal void Update(string text, double fontSize, ContentAlignment alignment)
+    internal void Update(string text, double fontSize, ContentAlignment alignment, bool singleLine = false)
     {
         if (run.Text != text) run.Text = text;
         if (!TextElement.GetFontSize(this).Equals(fontSize)) TextElement.SetFontSize(this, fontSize);
@@ -35,5 +35,9 @@ internal sealed class LinkElement : TextBlock
             _ => System.Windows.TextAlignment.Left
         };
         if (TextAlignment != nativeAlignment) TextAlignment = nativeAlignment;
+        var wrapping = singleLine ? System.Windows.TextWrapping.NoWrap : System.Windows.TextWrapping.Wrap;
+        if (TextWrapping != wrapping) TextWrapping = wrapping;
+        var trimming = singleLine ? System.Windows.TextTrimming.CharacterEllipsis : System.Windows.TextTrimming.None;
+        if (TextTrimming != trimming) TextTrimming = trimming;
     }
 }

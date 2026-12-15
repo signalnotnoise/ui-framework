@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 
 namespace UI_Framework.Wpf;
 
@@ -19,7 +20,7 @@ internal static class NativeStyleResources
             typeof(ListView), typeof(ListViewItem), typeof(TreeView), typeof(TreeViewItem),
             typeof(ScrollViewer), typeof(ScrollBar), typeof(Menu), typeof(MenuItem), typeof(ContextMenu),
             typeof(TextBlock), typeof(Label), typeof(Slider), typeof(ProgressBar),
-            typeof(TabControl), typeof(TabItem) })
+            typeof(TabControl), typeof(TabItem), typeof(Hyperlink) })
         {
             var style = new Style(type);
             style.Seal();

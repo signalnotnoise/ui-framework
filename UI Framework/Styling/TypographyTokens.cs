@@ -4,6 +4,7 @@ namespace UI_Framework;
 public sealed record TypographyTokens
 {
     public static TypographyTokens Default { get; } = new();
+    public const string MonospaceFontFamily = "Cascadia Mono, Consolas, Courier New";
     public double Caption { get; init; } = 12;
     public double Body { get; init; } = 16;
     public double Subheading { get; init; } = 20;

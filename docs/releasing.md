@@ -1,7 +1,9 @@
 # Release process
 
-Version 1.3.0 was published November 21, 2026 after both exact-commit hosted gates passed; [release evidence](releases/1.3.0.md).
-
+Version `1.6.0` is prepared locally on `main` (not yet committed, pushed, or
+published; see [release status](releases/1.6.0.md)). Latest published version on
+NuGet.org is `1.5.0` (December 9, 2026 from `eab7af3`; [release record](releases/1.5.0.md)).
+Version `1.4.0` shipped December 4, 2026 ([release record](releases/1.4.0.md)).
 Version 1.3.0 was published November 21, 2026 after both exact-commit hosted gates passed; [release evidence](releases/1.3.0.md).
 
 Version 1.2.0 was published November 20, 2026; see [its release record](releases/1.2.0.md).
@@ -33,7 +35,10 @@ compatible stable .NET 10 SDK; global.json does not accept an 11 preview as a su
    diagnostics against the unchanged accepted baseline. Commit the exact candidate,
    then require the full hosted performance comparison and correctness checks.
 4. Publish only the validated artifacts and verify a new public restore and assembly
-   hashes. A future v1 RC still requires its own exact-package acceptance.
+   hashes. After NuGet.org indexing completes, bump [PackageWorkspace](../samples/PackageWorkspace/PackageWorkspace.csproj)
+   (`FrameworkPackageVersion`, `packages.lock.json` via `--force-evaluate --no-http-cache`,
+   and its README) to the newly published version and verify `dotnet restore --locked-mode`
+   plus `--check` (`--full-list`). A future v1 RC still requires its own exact-package acceptance.
 
 Historical physical IME/contrast/scaling evidence keeps its documented scope and
 missing environment details. The additional post-cleanup Narrator revalidation is

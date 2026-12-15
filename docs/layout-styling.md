@@ -36,6 +36,24 @@ values also outrank ordinary style setters.
   viewports constrain `Picker`s and wrapping `Text` rather than measuring at
   infinite width.
 
+## Typography and single-line truncation (1.6.0, FW-051)
+
+- `.FontWeight(FontWeightKind?)` accepts `Regular`, `Medium`, `SemiBold`, or
+  `Bold` (and propagates through containers via `TextElement.FontWeight` as well
+  as native `Control` descendants). Pass `null` to clear to inherited weight, or
+  `FontWeightKind.Regular` to explicitly override a bolder ancestor container back
+  to `Normal`. Unknown enum values fail with `ArgumentOutOfRangeException` (or
+  `InvalidOperationException` during pre-patch description validation).
+- `.FontFamily(string?)` and `.Monospace(bool = true)` set or clear the font
+  family (`TypographyTokens.MonospaceFontFamily` =
+  `"Cascadia Mono, Consolas, Courier New"`) with inherited propagation across
+  containers and cached WPF `FontFamily` resolution. Blank strings throw
+  `ArgumentException`; `null` or `.Monospace(false)` restores inherited defaults.
+- `.SingleLine(bool = true)` switches `Text` and `Link` between single-line
+  `NoWrap` with `CharacterEllipsis` trimming and ordinary wrapping (`Wrap`/`None`).
+  Applying it to other view kinds throws `InvalidOperationException`.
+  See `TypographyAndPlaceholderTests`.
+
 ## Adaptive columns
 
 For vertical fill, fixed edge docking and bound resizable panes, see [workspace layout](workspace-layout.md). These APIs are included in published alpha.7; older application package pins must be upgraded explicitly.
@@ -64,7 +82,7 @@ ThemeStyles.Apply(host, theme); // UI_Framework.Wpf
 
 `UI.Text` wraps by default. Wrapping requires finite available width; an unconstrained `HStack` can measure children with infinite horizontal space. Use a constrained width or a `FlexRow` inside a finite-width surface for wrapping descriptions.
 
-ThemeTokens is an immutable core record for canvas, surface, text, interaction colors, control radius, and control padding. Sample views consume the surface and typography colors; scoped WPF Button, TextBox, PasswordBox, ComboBox and CheckBox styles consume the control tokens. Apply another theme at the same boundary to replace these styles. Application-wide resources are not modified. Local WPF property values can override style values using standard WPF precedence.
+ThemeTokens is an immutable core record for canvas, surface, text, interaction colors, control radius, and control padding. Sample views consume the surface and typography colors; scoped WPF Button, TextBox, PasswordBox, ComboBox and CheckBox styles (plus `1.6.0` TabControl, TabItem, ProgressBar, Hyperlink, and PlaceholderText styles) consume the control tokens. Apply another theme at the same boundary to replace these styles. Application-wide resources are not modified. Local WPF property values can override style values using standard WPF precedence.
 
 `ButtonStyle(Primary | Secondary | Quiet | Tab)` chooses button appearance, and
 `.IsSelected(bool)` marks active/selected state (with an accent bottom indicator
@@ -140,6 +158,7 @@ includes light/dark captures and retained-control checks.
 - Core `Layout/` and `Styling/`: platform-independent descriptions and tokens.
 - WPF `Layout/AdaptivePanel.cs`: measurement and arrangement.
 - WPF `Styling/ThemeStyles.cs`: scoped native resources, templates, and interaction states.
+- WPF `Styling/TabStyles.cs`, `Styling/ProgressBarStyles.cs`, and `Styling/LinkStyles.cs` (`1.6.0`): scoped styles for `TabControl`/`TabItem`, `ProgressBar`, and `Hyperlink`.
 - WPF `Styling/ButtonContentPresenter.cs`: native content presentation with wrapping for ordinary generated string labels; application content and templates remain untouched.
 - WPF `Styling/ToggleStyles.cs`: checkbox label, indicator, focus and disabled visuals; native CheckBox still owns input and automation.
 - Sample `LaunchTheme`: application palette; Launchpad composes the responsive screen.

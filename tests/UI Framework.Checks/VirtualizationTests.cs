@@ -336,4 +336,76 @@ public sealed class VirtualizationTests
             using var host = new ViewHost(() => VirtualList([Text("a").Id("same"), Text("b").Id("same")], 300));
         });
     });
+
+    [TestMethod]
+    public void FillHeightVirtualListFillsDockAndFlexColumnAndResizesWithoutBodyBuilds() => StaTestRunner.Run(() =>
+    {
+        var rows = Enumerable.Range(0, 1000)
+            .Select(id => Component<VirtualizationProbe>(probe => probe.Id = id).Height(28).Id(id.ToString()))
+            .ToArray();
+        var rootBuilds = 0;
+
+        using var dockHost = new ViewHost(() =>
+        {
+            rootBuilds++;
+            return Dock(center: VirtualList(rows).Id("dock-list"), top: Text("Header").Height(40));
+        });
+        dockHost.Measure(new Size(480, 300));
+        dockHost.Arrange(new Rect(0, 0, 480, 300));
+        dockHost.UpdateLayout();
+        TestVisualTree.Flush();
+
+        var dockList = TestVisualTree.Find<VirtualListControl>(dockHost).Single();
+        var initialPresenters = TestVisualTree.Find<VirtualRowPresenter>(dockList).Count();
+        Assert.AreEqual(260d, dockList.ActualHeight, 1.0);
+        Assert.IsTrue(initialPresenters > 0 && initialPresenters < 40, $"Realized {initialPresenters} rows at 260px height.");
+
+        dockHost.Measure(new Size(480, 600));
+        dockHost.Arrange(new Rect(0, 0, 480, 600));
+        dockHost.UpdateLayout();
+        TestVisualTree.Flush();
+
+        var expandedPresenters = TestVisualTree.Find<VirtualRowPresenter>(dockList).Count();
+        Assert.AreEqual(560d, dockList.ActualHeight, 1.0);
+        Assert.IsTrue(expandedPresenters > initialPresenters && expandedPresenters < 80,
+            $"Expected more realized rows after resize ({initialPresenters} -> {expandedPresenters}).");
+        Assert.AreEqual(1, rootBuilds, "Viewport resize must not trigger ViewHost body rebuilds.");
+
+        using var flexHost = new ViewHost(() => FlexColumn(
+            Text("Top").Height(40),
+            VirtualList(Enumerable.Range(0, 1000).Select(id => Text($"Row {id}").Height(28).Id(id.ToString())))
+        ));
+        flexHost.Measure(new Size(480, 340));
+        flexHost.Arrange(new Rect(0, 0, 480, 340));
+        flexHost.UpdateLayout();
+        TestVisualTree.Flush();
+        var flexList = TestVisualTree.Find<VirtualListControl>(flexHost).Single();
+        Assert.AreEqual(300d, flexList.ActualHeight, 1.0);
+        Assert.IsTrue(TestVisualTree.Find<VirtualRowPresenter>(flexList).Count() < 40);
+    });
+
+    [TestMethod]
+    public void FillHeightVirtualListInUnboundedParentStaysBoundedAndRejectsNonPositiveExplicitHeight() => StaTestRunner.Run(() =>
+    {
+        var rows = Enumerable.Range(0, 1000).Select(id => Text($"Row {id}").Height(28).Id(id.ToString())).ToArray();
+        using var unboundedHost = new ViewHost(() => VStack(VirtualList(rows)));
+        unboundedHost.Measure(new Size(480, 300));
+        unboundedHost.Arrange(new Rect(0, 0, 480, 300));
+        unboundedHost.UpdateLayout();
+        TestVisualTree.Flush();
+
+        var unboundedPresenters = TestVisualTree.Find<VirtualRowPresenter>(unboundedHost).Count();
+        Assert.IsTrue(unboundedPresenters > 0 && unboundedPresenters < 40,
+            $"Unbounded VStack must fall back to a bounded measure instead of realizing {unboundedPresenters} rows.");
+
+        Assert.ThrowsException<ArgumentNullException>(() => VirtualList(null!));
+        Assert.ThrowsException<InvalidOperationException>(() =>
+        {
+            using var host = new ViewHost(() => VirtualList([Text("a").Id("a")], 0));
+        });
+        Assert.ThrowsException<ArgumentOutOfRangeException>(() =>
+        {
+            using var host = new ViewHost(() => VirtualList([Text("a").Id("a")], -10));
+        });
+    });
 }

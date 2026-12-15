@@ -46,6 +46,11 @@ UI_Framework.FocusHandle
 UI_Framework.FocusHandle.ClearPending() -> void
 UI_Framework.FocusHandle.FocusHandle() -> void
 UI_Framework.FocusHandle.RequestFocus(bool selectAll = false) -> void
+UI_Framework.FontWeightKind
+UI_Framework.FontWeightKind.Bold = 3 -> UI_Framework.FontWeightKind
+UI_Framework.FontWeightKind.Medium = 1 -> UI_Framework.FontWeightKind
+UI_Framework.FontWeightKind.Regular = 0 -> UI_Framework.FontWeightKind
+UI_Framework.FontWeightKind.SemiBold = 2 -> UI_Framework.FontWeightKind
 UI_Framework.IState
 UI_Framework.IState.Changed -> System.Action?
 UI_Framework.IconTokens
@@ -279,7 +284,9 @@ UI_Framework.View.FlexWeight.init -> void
 UI_Framework.View.Focus(UI_Framework.FocusHandle? handle) -> UI_Framework.View!
 UI_Framework.View.FocusTarget.get -> UI_Framework.FocusHandle?
 UI_Framework.View.FocusTarget.init -> void
+UI_Framework.View.FontFamily(string? family) -> UI_Framework.View!
 UI_Framework.View.FontSize(double value) -> UI_Framework.View!
+UI_Framework.View.FontWeight(UI_Framework.FontWeightKind? weight) -> UI_Framework.View!
 UI_Framework.View.Foreground(string! color) -> UI_Framework.View!
 UI_Framework.View.ForegroundColor.get -> string?
 UI_Framework.View.ForegroundColor.init -> void
@@ -314,12 +321,17 @@ UI_Framework.View.MemoInputs.get -> object?
 UI_Framework.View.MemoInputs.init -> void
 UI_Framework.View.MinimumColumnWidth.get -> double
 UI_Framework.View.MinimumColumnWidth.init -> void
+UI_Framework.View.Monospace(bool monospace = true) -> UI_Framework.View!
 UI_Framework.View.Motion.get -> UI_Framework.ViewMotion?
 UI_Framework.View.Motion.init -> void
+UI_Framework.View.OnSubmit(System.Action? submit) -> UI_Framework.View!
 UI_Framework.View.Opacity(double value) -> UI_Framework.View!
 UI_Framework.View.Options.get -> System.Collections.Generic.IReadOnlyList<string!>!
 UI_Framework.View.Options.init -> void
 UI_Framework.View.Padding(double value) -> UI_Framework.View!
+UI_Framework.View.Placeholder(string? text) -> UI_Framework.View!
+UI_Framework.View.PlaceholderText.get -> string?
+UI_Framework.View.PlaceholderText.init -> void
 UI_Framework.View.PlatformContent.get -> object?
 UI_Framework.View.PlatformContent.init -> void
 UI_Framework.View.Progress.get -> UI_Framework.ProgressSpec?
@@ -340,15 +352,24 @@ UI_Framework.View.SelectedIndex.get -> int
 UI_Framework.View.SelectedIndex.init -> void
 UI_Framework.View.SelectionChanged.get -> System.Action<int>?
 UI_Framework.View.SelectionChanged.init -> void
+UI_Framework.View.SingleLine(bool singleLine = true) -> UI_Framework.View!
+UI_Framework.View.SingleLineText.get -> bool
+UI_Framework.View.SingleLineText.init -> void
 UI_Framework.View.Spacing(double value) -> UI_Framework.View!
 UI_Framework.View.SplitLayout.get -> UI_Framework.SplitPaneLayout?
 UI_Framework.View.SplitLayout.init -> void
 UI_Framework.View.SplitSizedPane(UI_Framework.SplitPaneTarget target) -> UI_Framework.View!
+UI_Framework.View.Submit.get -> System.Action?
+UI_Framework.View.Submit.init -> void
 UI_Framework.View.TextAlign(UI_Framework.ContentAlignment alignment) -> UI_Framework.View!
 UI_Framework.View.TextAlignment.get -> UI_Framework.ContentAlignment
 UI_Framework.View.TextAlignment.init -> void
+UI_Framework.View.TextFontFamily.get -> string?
+UI_Framework.View.TextFontFamily.init -> void
 UI_Framework.View.TextSize.get -> double
 UI_Framework.View.TextSize.init -> void
+UI_Framework.View.TextWeight.get -> UI_Framework.FontWeightKind?
+UI_Framework.View.TextWeight.init -> void
 UI_Framework.View.ToggleChanged.get -> System.Action<bool>?
 UI_Framework.View.ToggleChanged.init -> void
 UI_Framework.View.Tooltip(string? text) -> UI_Framework.View!
@@ -413,6 +434,7 @@ UI_Framework.ViewSession.Invalidated -> System.Action?
 UI_Framework.ViewSession.ViewSession(System.Func<UI_Framework.View!>! body) -> void
 abstract UI_Framework.Component.Body() -> UI_Framework.View!
 const UI_Framework.AnimationSpec.RepeatForever = -1 -> int
+const UI_Framework.TypographyTokens.MonospaceFontFamily = "Cascadia Mono, Consolas, Courier New" -> string!
 static UI_Framework.AnimationSpec.Loop(System.TimeSpan duration, UI_Framework.AnimationEasing easing = UI_Framework.AnimationEasing.EaseOut, bool autoReverse = true) -> UI_Framework.AnimationSpec!
 static UI_Framework.AnimationSpec.Pulse(System.TimeSpan cycle, UI_Framework.AnimationEasing easing = UI_Framework.AnimationEasing.EaseOut) -> UI_Framework.AnimationSpec!
 static UI_Framework.IconTokens.Default.get -> UI_Framework.IconTokens!
@@ -453,6 +475,7 @@ static UI_Framework.UI.TextField(UI_Framework.State<string!>! value) -> UI_Frame
 static UI_Framework.UI.Toggle(string! label, UI_Framework.Binding<bool>! value) -> UI_Framework.View!
 static UI_Framework.UI.Toggle(string! label, UI_Framework.State<bool>! value) -> UI_Framework.View!
 static UI_Framework.UI.VStack(params UI_Framework.View![]! children) -> UI_Framework.View!
+static UI_Framework.UI.VirtualList(System.Collections.Generic.IEnumerable<UI_Framework.View!>! rows) -> UI_Framework.View!
 static UI_Framework.UI.VirtualList(System.Collections.Generic.IEnumerable<UI_Framework.View!>! rows, double height) -> UI_Framework.View!
 virtual UI_Framework.Component.OnMounted() -> void
 virtual UI_Framework.Component.OnUnmounted() -> void

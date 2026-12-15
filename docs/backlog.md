@@ -1,6 +1,24 @@
 # UI Framework backlog
 
-Last updated: December 9, 2026.
+Last updated: December 15, 2026.
+
+FW-008 and FW-049 through FW-051 are implemented, validated, and promoted to
+`UI Framework/PublicAPI.Shipped.txt` for prepared release candidate **`1.6.0`**
+(uncommitted on `main`; not yet committed, pushed, or published on NuGet.org).
+[1.6.0 candidate record](releases/1.6.0.md). Under `FW-055`,
+`samples/PackageWorkspace` Phase 1 is bumped from `1.0.0` to published `1.5.0`
+with locked-restore and `--check`/`--full-list` verification; Phase 2 (`1.5.0`
+→ `1.6.0`) runs after `1.6.0` NuGet.org publication.
+
+FW-042 through FW-047 shipped in `1.5.0` on December 9, 2026 from `eab7af3`
+(FW-048 deferred). Both hosted workflows (`Validate 48376169813`, `Publish NuGet
+48402275565`) passed on `eab7af3`, and a December 15 isolated NuGet.org
+public-restore check passed with byte-for-byte DLL/README parity against hosted
+artifacts. [Release record](releases/1.5.0.md).
+
+FW-013 and FW-014 shipped in `1.4.0` on December 4, 2026 from `05b4340`
+(`Validate 47376784986`, `Publish NuGet 47379719808`).
+[Release record](releases/1.4.0.md).
 
 FW-040/FW-041 shipped in 1.3.0 on November 21 from 9aad40d. Both hosted
 workflows passed, including 32/32 checks each against unchanged baseline and
@@ -32,7 +50,7 @@ Dates below record evidence or updates, not delivery commitments.
 
 ### FW-042 Semantic status tokens, High Contrast mapping, and ThemeScope propagation
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Owner: core API / WPF styling maintainer. Follow-up to FW-038.
 Added immutable `StatusTokens` (`Success`, `SuccessSurface`, `Warning`, `WarningSurface`,
 `Danger`, `DangerSurface`, `Info`, `InfoSurface`) to `ThemeTokens.Status` with
@@ -46,14 +64,14 @@ propagation over weak element references without double-building reactive hosts.
 
 ### FW-043 Declarative frame borders and lightweight Box primitive
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Added `BorderSpec`, `View.Border(color, thickness = 1)` (with `null`/`0` clear
 semantics and pre-patch validation), `ViewKind.Box`, `UI.Box()`, and non-focusable
 WPF `BoxElement` for swatches, circles, full-width dividers and flexible spacers.
 
 ### FW-044 Compact button sizing and selectable tab-strip appearance
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Added `View.Compact(bool)` (`ThemeStyles.CompactProperty`) so opt-in compact
 buttons/icon-buttons own zero native padding, stretch inside their frame and
 skip the automatic 36-DIP height floor while retaining native hover, pressed,
@@ -63,7 +81,7 @@ non-compact buttons. Added `ButtonStyleKind.Tab` and `View.IsSelected(bool)`
 
 ### FW-045 Second-pane sizing and collapse in SplitPane
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Extended `SplitPaneLayout` additively (keeping its 7-parameter constructor
 intact) with `SecondCollapsed` and `SizedPane` (`SplitPaneTarget.First` / `Second`)
 plus `View.CollapseSecond(bool)` and `View.SplitSizedPane(SplitPaneTarget)` and
@@ -73,7 +91,7 @@ both-pane collapse.
 
 ### FW-046 Opt-in standard WPF interop chrome styling and Scroll verification
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Added `ThemeStyles.ApplyNativeChrome(root, theme)` (`ScrollBarStyles`,
 `MenuStyles`, `MenuChromeStyleSelector`, `ListBoxItemStyles`) to style standard
 WPF `ScrollBar`, `Menu`, `ContextMenu`, `MenuItem`, separators and `ListBoxItem`
@@ -87,7 +105,7 @@ with `Picker` and wrapping `Text` inside a finite viewport.
 
 ### FW-047 Declarative keyboard focus handles
 
-Status: **Done — December 9, 2026 (prepared for 1.5.0; publication pending exact-commit hosted gates)**.
+Status: **Done — published in 1.5.0 (December 9, 2026, `eab7af3`)**.
 Added UI-thread `FocusHandle` (`RequestFocus(selectAll)`, `ClearPending()`) and
 `View.Focus(FocusHandle?)` with lazy WPF `NodeFocus` attachment across
 `TextField`, `TextEditor`, `PasswordField`, `Button`, `Link` and
@@ -118,9 +136,173 @@ Shared validation and performance evidence (FW-042 through FW-047):
   alloc −24.76%, `virtualized` mount +8.00% / update −51.16% / update alloc
   −22.66%, `themed-full-list` mount +0.82% / update −51.99% / update alloc
   −55.76%, `layout-editors` mount +4.01% / update −5.46% / update alloc −3.16%.
-  1.5.0 release candidate is prepared on `main` (with FW-048 deferred);
-  exact-commit hosted Validate and Publish NuGet gates remain authoritative before
-  publication.
+  Both `SignalNotNoise.UI` `1.5.0` and `SignalNotNoise.UI.Wpf` `1.5.0` (with
+  symbols) published on December 9, 2026 from `eab7af3` after
+  [Validate 48376169813](https://github.com/signalnotnoise/ui-framework/actions/runs/48376169813)
+  and [Publish NuGet 48402275565](https://github.com/signalnotnoise/ui-framework/actions/runs/48402275565)
+  passed all gates. December 15 fresh isolated public restore
+  (`artifacts/public-verify-1.5.0`) passed with exact hosted-vs-public SHA-256
+  parity on Core DLL (`B3168C6C...`), WPF DLL (`9F2B73C4...`), and embedded
+  READMEs (`9349BC05...`). [Release record](releases/1.5.0.md).
+
+### FW-049 Scoped theme styles for 1.4.0 controls (`TabControl`, `TabItem`, `ProgressBar`, `Hyperlink`)
+
+Status: **Done — December 15, 2026 (prepared for `1.6.0`, uncommitted on `main`; not yet published)**. [Release record](releases/1.6.0.md).
+Owner: WPF styling / interop maintainer.
+Added scoped `TabStyles`, `ProgressBarStyles`, and `LinkStyles` installed by
+`ThemeStyles.Apply` so `UI.Tabs`, `UI.Progress`, `UI.ProgressIndeterminate`,
+and `UI.Link` follow light, dark, and High Contrast `ThemeTokens` (`ThemeScope`)
+instead of falling back to stock Windows themes while keeping native keyboard
+navigation, `PART_Track`/`PART_Indicator`/`PART_GlowRect`, and RangeValue/Invoke
+automation intact. `ViewHost` now applies/clears `Hyperlink` `Foreground`
+directly on `LinkElement.Link` so explicit `.Foreground(...)` overrides work and
+clearing restores theme precedence, and `NativeStyleResources` adds
+`typeof(Hyperlink)` alongside `TabControl`/`TabItem`/`ProgressBar` for
+`PreserveNative` island isolation.
+
+### FW-050 Fill-height `UI.VirtualList(IEnumerable<View> rows)` overload
+
+Status: **Done — December 15, 2026 (prepared for `1.6.0`, uncommitted on `main`; not yet published)**. [Release record](releases/1.6.0.md).
+Owner: core API / WPF virtualization maintainer.
+Added `UI.VirtualList(IEnumerable<View> rows)` (`UI Framework/PublicAPI.Shipped.txt` for `1.6.0`)
+without a fixed pixel height so virtualized lists fill finite parent viewports
+(`Dock` center, `FlexColumn` flexible slot, `SplitPane`) and resize cleanly with
+the viewport without triggering `ViewHost` body rebuilds. Updated `ViewHost`
+validation to allow `double.IsNaN(DesiredHeight)` while continuing to reject
+non-positive or non-finite explicit heights before patching, and added bounded
+`MeasureOverride` clamping in `VirtualListControl` (retaining positive
+`ActualHeight` or falling back to 300 DIP when measured with infinite height in
+unbounded `VStack`/`Scroll` parents).
+
+### FW-051 Input placeholders, font weight/family modifiers, and single-line truncation
+
+Status: **Done — December 15, 2026 (prepared for `1.6.0`, uncommitted on `main`; not yet published)**. [Release record](releases/1.6.0.md).
+Owner: core API / WPF renderer maintainer.
+Added `FontWeightKind` (`Regular`, `Medium`, `SemiBold`, `Bold`),
+`TypographyTokens.MonospaceFontFamily` (`"Cascadia Mono, Consolas, Courier New"`),
+and fluent `View.FontWeight(FontWeightKind?)`, `View.FontFamily(string?)`,
+`View.Monospace(bool)`, `View.SingleLine(bool)` (on `Text` and `Link`), plus
+`View.Placeholder(string?)` (on `TextField`, `TextEditor`, and `PasswordField`),
+all stored sparsely in `ViewExtras` so non-using views pay zero allocation
+overhead. On WPF, `InputPlaceholder` lazily attaches a non-hit-testable
+`PlaceholderText` overlay on `node.Frame` (preserving keyboard focus on
+attach/clear, setting `AutomationProperties.HelpText` without altering
+`AccessibleName` or bound strings, following scoped `ThemeTokens.Muted` or
+unthemed `SystemColors.GrayTextBrush`, and detaching cleanly on disposal),
+cached `FontFamily` resolution and `TextElement.FontWeight`/`FontFamily`
+propagation handle inheritance and explicit child overrides (`Regular` over a
+bolder ancestor), and `SingleLine` switches `TextWrapping`/`TextTrimming`.
+
+Shared validation and performance evidence (FW-049 through FW-051):
+- Zero-warning Release solution build under .NET 10.0.404; **282/282 checks**
+  pass (including new `ReusableControlThemeTests`, `TypographyAndPlaceholderTests`,
+  strengthened `VirtualizationTests`, and `ViewValidationTests`), and RS0016/RS0017
+  API compatibility guards pass.
+- 7-pair comparison vs `1.5.0` `eab7af3` (`artifacts/fw049-fw051-vs-150`,
+  `-IncludeLayoutEditors`): **32/32 within budget**; allocations `−0.01%` to
+  `+0.03%`, identical body builds/mounts/unmounts (`0.00%`), `full-list` mount
+  `+3.01%` / update `+2.89%` (`MountThroughLayoutMilliseconds` `+2.70%`),
+  `virtualized` mount `+1.39%` / update `+3.12%` (`MountThroughLayoutMilliseconds`
+  `−0.44%`), `themed-full-list` mount `−2.40%` / update `−0.60%`
+  (`MountThroughLayoutMilliseconds` `−2.33%`), `layout-editors` mount `−1.56%` /
+  update `−1.91%` (`MountThroughLayoutMilliseconds` `−1.62%`).
+- 7-pair accepted-baseline comparison vs unchanged `78c88fb`
+  (`artifacts/fw049-fw051-vs-baseline`, `-IncludeLayoutEditors`): **32/32 within
+  budget**; `full-list` mount `+0.44%` / update `−18.23%` / update alloc
+  `−24.69%`, `virtualized` mount `+3.63%` / update `−52.61%` / update alloc
+  `−22.65%`, `themed-full-list` mount `+6.67%` / update `−51.13%` / update alloc
+  `−55.68%`, `layout-editors` mount `−3.54%` / update `−4.49%` / mount alloc
+  `−3.68%` / update alloc `−3.16%`.
+
+### Prioritized next work
+
+Remaining unimplemented gaps ordered by priority (`P1` → `P3`, preserving existing
+stable IDs `FW-009`, `FW-011`, `FW-048`, `FW-025`, and `FW-026` in their existing
+sections):
+
+| Priority | Order | ID | Title | Summary |
+| --- | --- | --- | --- | --- |
+| P1 | 1 | [FW-052](#fw-052-non-uniform-padding-directional-borders-and-minmax-size-bounds) | Non-uniform padding/borders & size bounds | Per-axis/per-side padding and borders, `MinWidth`/`MaxWidth`/`MinHeight`/`MaxHeight`, `ClipToBounds`. |
+| P2 | 2 | [FW-053](#fw-053-programmatic-scrollhandle-and-clickable-rowcontainer-surface) | Programmatic `ScrollHandle` & clickable container | `ScrollToTop`/`ScrollToBottom`/`ScrollToOffset`/`ScrollIntoView(key)` + accessible clickable card/row container. |
+| P2 | 3 | [FW-054](#fw-054-scoped-keyboard-shortcuts-and-modal-overlay-helper) | Scoped keyboard shortcuts & modal overlay | Key-gesture bindings + backdrop/Escape-dismiss/focus-trap composition over `UI.Overlay`. |
+| P2 | 4 | [FW-055](#fw-055-upgrade-packageworkspace-to-latest-published-release) | Upgrade `PackageWorkspace` | **In progress:** Phase 1 (`1.0.0` → `1.5.0`) done & verified; Phase 2 (`1.5.0` → `1.6.0`) + new-control acceptance queued after `1.6.0` NuGet publication. |
+| P2 | 5 | [FW-009](#fw-009-evaluate-editable-pickers) | Evaluate editable pickers | Retained existing backlog item: free-text vs selected-item contract over `Picker`. |
+| P2 | 6 | [FW-056](#fw-056-indexedlazy-virtuallist-row-builder) | Indexed/lazy `VirtualList` row builder | `(count, Func<int, View>)` / lazy range realization to avoid eager row-view allocation on very large lists. |
+| P2 | 7 | [FW-011](#fw-011-investigate-lazy-computed-values) | Lazy/cached `Computed<T>` & `State.Batch` | Retained existing investigation: opt-in caching and notification batching for expensive fan-out graphs. |
+| P3 | 8 | [FW-057](#fw-057-additional-native-primitives-slider-radiogroup-image) | Additional native primitives | `Slider`, `RadioGroup`/segmented selector, and `Image` when concrete consumer gaps exceed `WpfUI.Native`. |
+
+### FW-052 Non-uniform padding, directional borders, and min/max size bounds
+
+Status: **Proposed — P1 (Priority 1 in remaining queue)**.
+Owner: core API / WPF layout maintainer.
+Add per-axis/per-side `Padding`, directional `Border` edges (such as bottom/left
+inspector dividers without full 4-side box borders), `MinWidth`/`MaxWidth`/
+`MinHeight`/`MaxHeight` frame constraints, and opt-in `ClipToBounds`, packed into
+`ViewExtras` so unused views incur zero allocation overhead. Measure before/after
+across all benchmark scenarios and validate invalid/negative/inverted bounds
+before mutating retained trees.
+
+### FW-053 Programmatic ScrollHandle and clickable row/container surface
+
+Status: **Proposed — P2 (Priority 2 in remaining queue)**.
+Owner: core API / WPF rendering & virtualization maintainer.
+Add a UI-thread `ScrollHandle` (`ScrollToTop`, `ScrollToBottom`, `ScrollToOffset`,
+and keyed `ScrollIntoView(key)`) for `UI.Scroll` and `UI.VirtualList` using lazy
+attachment and weak host tracking (following `FocusHandle`), plus an accessible
+clickable row/card container surface (keyboard Enter/Space activation, UIA
+Invoke pattern, hover/focus visuals, and nesting rules without breaking inner
+interactive buttons).
+
+### FW-054 Scoped keyboard shortcuts and modal overlay helper
+
+Status: **Proposed — P2 (Priority 3 in remaining queue)**.
+Owner: core API / WPF input maintainer.
+Add scoped declarative key-gesture bindings (routing cleanly around active text
+inputs, IME composition, and focus boundaries) and an accessible modal/dialog/
+popover composition helper layered over `UI.Overlay` (backdrop scrim, Escape
+dismissal, initial focus handoff via `FocusHandle`, and focus containment/restoration).
+
+### FW-055 Upgrade PackageWorkspace to latest published release
+
+Status: **In progress — Phase 1 (`1.0.0` → `1.5.0`) done December 15, 2026; Phase 2 (`1.5.0` → `1.6.0`) queued after `1.6.0` NuGet.org publication**.
+Owner: packaging / release maintainer.
+Phase 1 completed: bumped `samples/PackageWorkspace/PackageWorkspace.csproj`
+(`FrameworkPackageVersion` `1.0.0` → `1.5.0`) and `samples/PackageWorkspace/README.md`,
+regenerated `samples/PackageWorkspace/packages.lock.json` cleanly from NuGet.org
+using an isolated package/HTTP cache (`--force-evaluate --no-http-cache`), and
+verified `dotnet restore --locked-mode`, zero-warning Release build, and both
+`--check` (`artifacts/package-workspace-1.5.0-check`) and `--full-list`
+(`artifacts/package-workspace-1.5.0-full-check`) runs (each 4 cycles, `survivors = 0`,
+`cleanupClosed = true`, `dispatcherShutdown = true`, loading published `1.5.0`
+assemblies matching `B3168C6C...` / `9F2B73C4...`), plus passed `tools/Test-Packages.ps1` for local
+`1.6.0` packages and the 14-process `tools/Test-WorkspaceAdoption.ps1` source +
+binary-upgrade campaign from published `1.5.0` to local `1.6.0`
+(`artifacts/adoption-1.5.0-to-1.6.0/summary.json`, `passed: true`, `full-list`
+update `−9.04%` / `virtualized` mount `−0.86%`, binary consumer hash unchanged,
+zero survivors). Added updating `PackageWorkspace` as a standard post-publish step
+in [docs/releasing.md](releasing.md).
+Phase 2 remaining: once `1.6.0` is published and indexed on NuGet.org, bump
+`PackageWorkspace` and `packages.lock.json` from `1.5.0` → `1.6.0` and extend
+`WorkspaceAcceptance` to exercise post-1.0 APIs under locked NuGet restore.
+
+### FW-056 Indexed/lazy VirtualList row builder
+
+Status: **Proposed — P2 (Priority 6 in remaining queue)**.
+Owner: core API / WPF virtualization maintainer.
+Evaluate a count + key/factory overload (`int count, Func<int, View>` or keyed
+item selector) for `UI.VirtualList` so multi-thousand-row lists can avoid
+allocating every offscreen `View` description upfront while preserving stable
+key identity, snapshots, UI Automation row discovery, and measured allocation/build
+improvements over eager `IEnumerable<View>`.
+
+### FW-057 Additional native primitives (`Slider`, `RadioGroup`, `Image`)
+
+Status: **Proposed — P3 (Priority 8 in remaining queue)**.
+Owner: core API / WPF control maintainer.
+Evaluate retained declarative `Slider`, `RadioGroup` / segmented choice control,
+and `Image` wrappers only as concrete consumer scenarios justify promoting them
+beyond `WpfUI.Native`, with scoped `ThemeStyles.Apply` templates, `PreserveNative`
+isolation entries, and keyboard/automation contracts.
 
 ### FW-048 Compact MenuButton, Cursor modifier, and pointer drag-start
 
@@ -129,6 +311,27 @@ Requested as optional convenience primitives (`MenuButton`, `.Cursor(...)`, and
 declarative pointer drag-start) from the GuidedGrade review. Deferred to keep
 menus and pointer drag adapters on native interop (`WpfUI.Native`) per FW-013
 and FW-040 until a concrete consumer gap beyond native islands is demonstrated.
+
+### FW-025 Add contextual runtime failure diagnostics
+
+Status: **Deferred — post-v1**. Split from FW-018 November 15, 2026 by user decision.
+Evaluate actionable component/key context for invalid views, rendering failures,
+unexpected rebuilds and cleanup failures. Preserve existing exception behavior;
+do not mask application errors. Any opt-in instrumentation needs measured enabled
+and disabled overhead. A full rebuild inspector is not implied. This is not a v1
+release blocker; resource-lifetime and memory acceptance remain in FW-018.
+
+### FW-026 Revalidate physical Narrator after peer-cache cleanup
+
+Status: **Deferred — post-v1 follow-up**. Split from FW-018 November 15, 2026 by
+user decision. Exercise virtual-row discovery, recycling, focus and removed-key
+reuse with physical Narrator against the production peer-cache cleanup; also
+cover post-1.0 controls/inputs (`Tabs`, `Progress`, `Link`, `.OnSubmit`,
+`.Placeholder`) and record OS, build and observed behavior. Existing automated peer checks and October manual
+acceptance remain evidence, but do not establish a new physical pass. Consider
+sustained external-client retention separately if the workload warrants it. This
+follow-up is not a v1 blocker under the agreed scope; any discovered correctness
+regression must be triaged on its own evidence.
 
 ### FW-041 Clarify compact and flat icon-button sizing
 
@@ -399,8 +602,21 @@ remains a separate exact-commit check after push.
 
 | Order | ID | Priority | Work | Status |
 | ---: | --- | --- | --- | --- |
-| Done | FW-041 | P2 | Clarify compact/flat icon-button sizing and token ownership | Done — compiled recipe, 43 focused checks and inspected renders |
+| Done | FW-008 | P2 | Add a text submit callback | Done — December 15, 2026: `View.OnSubmit` + lazy `TextFieldSubmit`; 276 checks, API guards, 32/32 vs `78c88fb`; source-only uncommitted post-1.5.0 |
+| Done | FW-042 | P2 | Semantic status tokens, High Contrast mapping, and ThemeScope propagation | Done — 272 checks, API/package/32-of-32 perf; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-043 | P2 | Declarative frame borders and lightweight Box primitive | Done — `BorderSpec`/`View.Border`/`UI.Box`; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-044 | P2 | Compact button sizing and selectable tab-strip appearance | Done — `View.Compact`/`ButtonStyleKind.Tab`/`View.IsSelected`; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-045 | P2 | Second-pane sizing and collapse in SplitPane | Done — `SplitPaneTarget`/`View.CollapseSecond`/`View.SplitSizedPane`; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-046 | P2 | Opt-in standard WPF interop chrome styling and Scroll verification | Done — `ThemeStyles.ApplyNativeChrome` + vertical-only `Scroll`; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-047 | P2 | Declarative keyboard focus handles | Done — `FocusHandle`/`View.Focus`; shipped in 1.5.0 (`eab7af3`) |
+| Done | FW-041 | P2 | Clarify compact/flat icon-button sizing and token ownership | Done — compiled recipe, 43 focused checks and inspected renders; published in 1.3.0 |
 | Done | FW-040 | P2 | Add independent declarative tooltip descriptions | Done — 229 checks, API/package acceptance, 32/32 local comparisons; shipped in 1.3.0 |
+| Done | FW-039 | P2 | Validate and publish icons and shared tokens as 1.2.0 | Done — hosted gates 32/32, public upgrades and hash match passed |
+| Done | FW-038 | P2 | Shared design-token scales | Done — Spacing/Typography/Radii/Icons scales, 212 checks, 24/24 perf; shipped in 1.2.0 |
+| Done | FW-037 | P2 | Vector icons and icon buttons | Done — `VectorIcon`/`UI.Icon`/`UI.IconButton`, 206 checks, 24/24 perf; shipped in 1.2.0 |
+| Done | FW-036 | P1 | Merge and publish animation support as 1.1.0 | Done — hosted Validate/Publish 32/32, public animation smoke/upgrades passed |
+| Done | FW-035 | P2 | Lead README with Trace screenshot and verified walkthrough | Done — documentation/media checks passed (`November 19, 2026`) |
+| Done | FW-034 | P2 | Live showcase inspection, video walkthrough and agent skill pilot | Done — hosted `e624f76` green, live Trace pass, 30s walkthrough, 10-check skill pilot |
 | Done | FW-033 | P2 | Phase 2: multi-pane log viewer showcase | Done — 60 native checks, 180 regression tests and inspected captures |
 | Done | FW-032 | P2 | Keep docs-only pushes on fast validation | Done — seven selector tests; documented local marker |
 | Done | FW-031 | P2 | Choose push performance coverage locally before allocating runners | Done — six checks and documented marker policy |
@@ -413,16 +629,16 @@ remains a separate exact-commit check after push.
 | Done | FW-006 | P1 | Expand UI Automation and accessibility coverage | Done — user-confirmed contrast pass |
 | Done | FW-022 | P1 | Identify editor mount cost and initialization-order effects | Done — exact-commit hosted gate passed |
 | Done | FW-007 | P2 | Improve large keyed shuffles | Done |
-| 3 | FW-008 | P2 | Add a text submit callback | Proposed |
-| 4 | FW-009 | P2 | Evaluate an editable picker API | Proposed |
-| 5 | FW-011 | P2 | Benchmark and prototype opt-in lazy computed values | Investigation |
+| 1 | FW-009 | P2 | Evaluate an editable picker API | Proposed |
+| 2 | FW-011 | P2 | Benchmark and prototype opt-in lazy computed values | Investigation |
 | Done | FW-012 | P2 | Reconcile stale roadmap and release claims | Done — November 15 evidence reconciliation |
 | Done | FW-017 | P2 | Establish cohesive theme and visual acceptance | Done — scoped visual/error acceptance |
 | Done | FW-024 | P2 | Publish alpha.7 | Done — publication history reconciled |
 | Done | FW-019 | P2 | Validate independent sample adoption and upgrades | Done — published alpha.6 to alpha.7 |
-| Done | FW-013 | P3 | Evaluate additional reusable control APIs | Done — Tabs, Progress, Link, Overlay and text alignment implemented; trees/menus stay native interop by decision (December 4, 2026) |
-| Done | FW-014 | P3 | Opacity/translation first slice; evaluate broader expansion | Done — repeat/auto-reverse playback prepared for 1.4.0 (December 4, 2026); first slice shipped in 1.1.0; publication pending exact-commit hosted gates |
+| Done | FW-013 | P3 | Evaluate additional reusable control APIs | Done — Tabs, Progress, Link, Overlay and text alignment shipped in 1.4.0 (`05b4340`); trees/menus stay native interop |
+| Done | FW-014 | P3 | Opacity/translation first slice; evaluate broader expansion | Done — first slice shipped in 1.1.0; repeating playback shipped in 1.4.0 (`05b4340`) |
 | Complete | FW-029 | P2 | Ship corrected embedded package README | Done November 20 — verified in public 1.1.0; 1.0.0 immutable |
+| Later | FW-048 | P3 | Compact MenuButton, Cursor modifier, and pointer drag-start | Deferred — keep on native interop (`WpfUI.Native`) until consumer gap shown |
 | Later | FW-025 | P3 | Add contextual runtime failure diagnostics | Deferred — post-v1 |
 | Later | FW-026 | P3 | Revalidate physical Narrator after peer-cache cleanup | Deferred — post-v1 follow-up |
 
@@ -463,14 +679,14 @@ measurements before claiming v1 acceptance; existing budgets remain enforced.
 
 | Contract / backlog | Workload | Required outcome | Evidence / current gap | Owner role |
 | --- | --- | --- | --- | --- |
-| API and compatibility â€” FW-016 | Inventory public core/WPF APIs; compile and run a consumer upgrade | Explicit decision on direct View construction and supported extension points; approved API baseline; incompatible changes detected automatically | Reviewed preview contract and compatibility guards complete; published-preview binary upgrade acceptance complete; exact future RC/platform acceptance remains | Core/API maintainer |
-| Performance â€” FW-003/004/007 | Same-binary controls and predecessor comparisons; full-list, virtualized, themed, editors, native scopes and keyed shuffles | Report latency, UI allocations and component work; explain reproducible regressions and measurement uncertainty within defined workloads | FW-003 identifies/avoids cold WPF DPI discovery; 32 local accepted-source gates pass; native-scope measurement complete. FW-007 keyed shuffles complete; FW-022 hosted source-first editor gate passes 32/32. Local timing failures retained; scoped memory acceptance complete; exact future RC validation remains | Performance maintainer |
-| Virtualized editing â€” FW-005 | Edit while scrolling, recycling, reordering, filtering and removing rows; exercise IME composition | No write reaches a former item's binding; explicit tested focus, selection and IME commit/cancel/preservation policy | Provider completion before detachment and original-focus ownership implemented; real-window recycling, stale input and routed composition checks pass. User confirmed physical IME pass October 29; provider/build details not supplied | Codex / WPF/input maintainer |
-| Accessibility â€” FW-006 | Keyboard-only workspace, virtual item discovery, screen reader, high contrast and scaling | Expected names, states, focus order and item access; actionable controls remain usable | Automated checks pass; user reported Narrator/scaling October 28 and contrast switching October 29 | Accessibility reviewer |
-| Native ownership â€” FW-010/018 | Successful/failed creation, partial initialization, completion after removal, repeated mount/unmount | Explicit resource owner; detached controls cannot receive stale updates; cleanup and late completion obey documented ownership | FW-010 complete within documented standard-WebView2 scope: repeated interaction, lifetime/recovery and retention pass; permanent-stall policy defined. FW-018 scoped budgets pass; additional diagnostics deferred to FW-025 | WPF interop maintainer |
-| Memory â€” FW-018 | Sustained scrolling through new rows, navigation, removal and workspace disposal | Distinguish bounded native realization, O(item-count) descriptions and retained visited-row state; demonstrate release of removed/disposed resources | Lifetime checks and all 12 frozen-budget native/browser runs pass November 15; [scoped evidence](fw018-memory-budgets-2026-11-15.md) | Runtime maintainer |
-| Default appearance â€” FW-017 | Representative forms, compact toolbar, lists and split workspace under themes/scaling | Coherent typography/spacing and usable focus/disabled/error states; theme changes preserve input and compatible control identity | Complete within documented scope: eight inspected light/dark wide/compact renders, 44 focused tests, application-owned error contract; prior physical evidence retained ([acceptance](fw017-appearance-acceptance-2026-11-15.md)) | Theme/accessibility reviewer |
-| Adoption and upgrades â€” FW-019 | Clean published-package starter, previous-version upgrade, independent workspace and shutdown | Documented setup succeeds; supported interactions and cleanup pass; deployed package provenance is verified | Independent NuGet-only alpha.6→alpha.7 source/binary acceptance passes; future exact v1 RC package acceptance remains ([evidence](fw019-package-adoption-2026-11-15.md)) | Release/sample maintainer |
+| API and compatibility — FW-016 | Inventory public core/WPF APIs; compile and run a consumer upgrade | Explicit decision on direct View construction and supported extension points; approved API baseline; incompatible changes detected automatically | Reviewed preview contract and compatibility guards complete; published-preview binary upgrade acceptance complete; exact future RC/platform acceptance remains | Core/API maintainer |
+| Performance — FW-003/004/007 | Same-binary controls and predecessor comparisons; full-list, virtualized, themed, editors, native scopes and keyed shuffles | Report latency, UI allocations and component work; explain reproducible regressions and measurement uncertainty within defined workloads | FW-003 identifies/avoids cold WPF DPI discovery; 32 local accepted-source gates pass; native-scope measurement complete. FW-007 keyed shuffles complete; FW-022 hosted source-first editor gate passes 32/32. Local timing failures retained; scoped memory acceptance complete; exact future RC validation remains | Performance maintainer |
+| Virtualized editing — FW-005 | Edit while scrolling, recycling, reordering, filtering and removing rows; exercise IME composition | No write reaches a former item's binding; explicit tested focus, selection and IME commit/cancel/preservation policy | Provider completion before detachment and original-focus ownership implemented; real-window recycling, stale input and routed composition checks pass. User confirmed physical IME pass October 29; provider/build details not supplied | Codex / WPF/input maintainer |
+| Accessibility — FW-006 | Keyboard-only workspace, virtual item discovery, screen reader, high contrast and scaling | Expected names, states, focus order and item access; actionable controls remain usable | Automated checks pass; user reported Narrator/scaling October 28 and contrast switching October 29 | Accessibility reviewer |
+| Native ownership — FW-010/018 | Successful/failed creation, partial initialization, completion after removal, repeated mount/unmount | Explicit resource owner; detached controls cannot receive stale updates; cleanup and late completion obey documented ownership | FW-010 complete within documented standard-WebView2 scope: repeated interaction, lifetime/recovery and retention pass; permanent-stall policy defined. FW-018 scoped budgets pass; additional diagnostics deferred to FW-025 | WPF interop maintainer |
+| Memory — FW-018 | Sustained scrolling through new rows, navigation, removal and workspace disposal | Distinguish bounded native realization, O(item-count) descriptions and retained visited-row state; demonstrate release of removed/disposed resources | Lifetime checks and all 12 frozen-budget native/browser runs pass November 15; [scoped evidence](fw018-memory-budgets-2026-11-15.md) | Runtime maintainer |
+| Default appearance — FW-017 | Representative forms, compact toolbar, lists and split workspace under themes/scaling | Coherent typography/spacing and usable focus/disabled/error states; theme changes preserve input and compatible control identity | Complete within documented scope: eight inspected light/dark wide/compact renders, 44 focused tests, application-owned error contract; prior physical evidence retained ([acceptance](fw017-appearance-acceptance-2026-11-15.md)) | Theme/accessibility reviewer |
+| Adoption and upgrades — FW-019 | Clean published-package starter, previous-version upgrade, independent workspace and shutdown | Documented setup succeeds; supported interactions and cleanup pass; deployed package provenance is verified | Independent NuGet-only alpha.6→alpha.7 source/binary acceptance passes; future exact v1 RC package acceptance remains ([evidence](fw019-package-adoption-2026-11-15.md)) | Release/sample maintainer |
 
 November 15 user scope decision: FW-018 covers resource lifetime and scoped memory
 budgets. Additional contextual error diagnostics (FW-025) and new physical Narrator
@@ -537,11 +753,11 @@ passing correctness tests, 15 visual checks, 21 stress assertions and passing
 accepted-baseline CI gates. Chrome respects native Padding and live bindings;
 automatic native Height keeps the 36-DIP minimum, explicit Height permits
 compact controls, and local MinHeight wins. Normal native theme spacing,
-retained content, focus and automation are covered at simulated 100â€“200% DPI.
+retained content, focus and automation are covered at simulated 100–200% DPI.
 
 The first direct full-list update gate failed (+28.86%). It is retained;
 an identical-binary control showed substantial variability and a seven-sample
-focused repeat did not reproduce it (âˆ’4.57% update median). FW-003 retains the
+focused repeat did not reproduce it (−4.57% update median). FW-003 retains the
 timing concern. See [validation evidence](compact-button-validation.md).
 Published in `0.1.0-alpha.5` from `fbf5204`; exact-source release gates and
 fresh public package checks passed. See [release evidence](releases/0.1.0-alpha.5.md).
@@ -631,9 +847,9 @@ the accepted baseline or relax budgets to clear this item.
 
 October 23 follow-up: FW-002's first local direct run flagged unthemed full-list
 updates (+28.86%) with essentially unchanged allocations/work. A seven-sample
-identical-binary control showed broad timing ranges and a âˆ’5.79% median
+identical-binary control showed broad timing ranges and a −5.79% median
 difference between paths. The flag is retained, not dismissed as proof of
-noise. A seven-sample focused before/after repeat measured âˆ’4.57% full-list
+noise. A seven-sample focused before/after repeat measured −4.57% full-list
 update time with wide timing ranges, and all accepted-baseline CI gates passed.
 Investigate the unstable measurements without claiming a reliable speedup or
 zero regression; see [compact button performance investigation](compact-button-validation.md).
@@ -861,12 +1077,60 @@ FW-005/FW-006 manual acceptance remains separate. [Preserved hosted evidence](pe
 
 ### FW-008 Add text submission
 
+Status: **Done — December 15, 2026 (prepared for `1.6.0`, uncommitted on `main`; not yet published)**. [Release record](releases/1.6.0.md).
+Owner: core API / WPF input maintainer.
+Added sparse `ViewExtras.Submit`, `View.Submit`, and `View.OnSubmit(Action?)`
+on single-line `TextField` descriptions (`UI Framework/PublicAPI.Shipped.txt` for `1.6.0`),
+plus lazy WPF `TextFieldSubmit` attached behavior (`UI Framework.Wpf/Rendering/TextFieldSubmit.cs`)
+invoked on unmodified non-repeat `Key.Return` when enabled and not composing
+IME input (`TextCompositionManager` preview/update tracking + `Key.ImeProcessed`,
+resetting on focus loss). Clearing via `.OnSubmit(null)` or removing/disposing
+the node detaches handlers and restores unhandled Enter; `TextEditor`,
+`PasswordField`, `Text`, and `Button` reject `.OnSubmit(...)` before patching,
+preserving multiline newlines in `TextEditor`. Direct and ancestor
+`IsEnabled(false)` block submission, while `IsReadOnly(true)` still prevents
+text edits without suppressing an explicit submit callback.
+
+Validation and performance evidence:
+- Zero-warning Release build under .NET 10.0.404; **276/276 checks** pass
+  (including four new `EditorTests` checks covering binding normalization,
+  callback replacement with retained control/caret, clearing, `Key.ImeProcessed`,
+  direct/ancestor disabled state, read-only, disposal/`WeakReference` collection,
+  active `TrackedTextComposition` + focus-loss recovery, and multiline
+  `TextEditor` distinction, plus strengthened `ViewValidationTests` pre-patch
+  and equality checks), and RS0016/RS0017 API compatibility guards pass. Does
+  not replace physical IME verification.
+- First 7-pair benchmark vs `1.5.0` `eab7af3` (`artifacts/fw008-vs-150`,
+  `-IncludeLayoutEditors`): 31/32 within budget; allocations `+0.00%` to
+  `+0.03%` and component work `0.00%` across all scenarios (confirming zero
+  overhead on non-submitting text fields); `full-list` mount `−11.75%` / update
+  `−4.99%`, `virtualized` mount `−2.53%` / update `−1.81%`, `themed-full-list`
+  mount `+5.55%` / update `+10.30%`, `layout-editors` update `−2.02%`.
+  `layout-editors` `MountMilliseconds` flagged `+20.94%` (`PresentationInitializationMilliseconds`
+  `188.16 → 593.18 ms`, `+215.25%`; `MountThroughLayoutMilliseconds` `+9.24%`);
+  preserved untouched as required.
+- Focused 7-pair `layout-editors` repeat vs `eab7af3` (`artifacts/fw008-layout-editors-repeat`):
+  all 8 metrics within budget with `MountMilliseconds` **`−1.94%`**
+  (`PresentationInitializationMilliseconds` `+1.79%`,
+  `MountThroughLayoutMilliseconds` `−0.58%`), `Milliseconds` `+0.33%`,
+  allocations `0.00%`, and identical builds.
+- 7-pair accepted-baseline benchmark vs unchanged `78c88fb`
+  (`artifacts/fw008-vs-baseline`, `-IncludeLayoutEditors`): **32/32 within
+  budget** (`full-list` mount `+2.14%` / update `−17.20%` / update alloc
+  `−24.65%`, `virtualized` mount `−0.02%` / update `−47.90%` / update alloc
+  `−22.65%`, `themed-full-list` mount `+8.69%` / update `−53.30%` / update alloc
+  `−55.67%`, `layout-editors` mount `+0.08%` / update `+5.93%` / mount alloc
+  `−3.70%` / update alloc `−2.76%` / `MountThroughLayoutMilliseconds −2.84%`).
+
+Original scope:
 Define and implement a TextField submit/Enter callback with current callback
 replacement, enabled-state and disposal tests. Specify behavior during IME
 composition and distinguish submission from multiline TextEditor newlines.
 Preserve the existing text binding contract.
 
 ### FW-009 Evaluate editable pickers
+
+Status: **Proposed — P2 (Priority 5 in remaining queue)**.
 
 Define free-text versus selected-item state, selection identity, normalization,
 keyboard behavior and popup ownership before introducing an API. Preserve the
@@ -985,9 +1249,11 @@ scope. See the [native host contract](native-interop.md).
 
 ### FW-011 Investigate lazy computed values
 
+Status: **Investigation — P2 (Priority 7 in remaining queue); also evaluate `State.Batch`**.
+
 Follow the [reactivity experiment plan](reactivity-performance-investigation.md):
 establish core-only baselines for repeated reads, chains, diamonds, fan-out and
-dependency churn, then prototype opt-in caching while preserving current
+dependency churn, then prototype opt-in caching and `State.Batch` while preserving current
 `Computed` behavior for ordinary component inputs. Test batching, cycles,
 exceptions, dependency changes, disposal and thread ownership. Adoption requires
 measured benefits with the existing renderer workloads, not just fewer getters
@@ -1017,7 +1283,7 @@ docking or splitter tasks.
 
 ### FW-013 Evaluate reusable controls
 
-Status: **Done — December 4, 2026**. User approved the scoped outcome: implement
+Status: **Done — December 4, 2026 (shipped in 1.4.0, `05b4340`)**. User approved the scoped outcome: implement
 Tabs, Progress and Link plus the supporting Overlay layout and text content
 alignment; trees and menus remain native interop until a consumer gap is
 demonstrated. Core adds `UI.Tabs`/`TabPage`, `UI.Progress`/
@@ -1042,7 +1308,10 @@ first, 469–526 ms second regardless of binary), and a focused virtualized
 repeat measures −4.68% with identical 27/165 mount/update builds. Artifacts:
 `artifacts/fw013-fw014-performance` and
 `artifacts/fw013-fw014-virtualized-repeat`. Accepted baseline and budgets are
-unchanged; hosted exact-commit validation and any release remain separate.
+unchanged; published December 4, 2026 in `1.4.0` from `05b4340` after
+[Validate 47376784986](https://github.com/signalnotnoise/ui-framework/actions/runs/47376784986)
+and [Publish NuGet 47379719808](https://github.com/signalnotnoise/ui-framework/actions/runs/47379719808)
+passed ([release record](releases/1.4.0.md)).
 Review follow-up same day: two confirmed defects fixed with regression checks —
 a throwing removed page's `Dispose` could strand newly mounted and later removed
 pages outside host fault cleanup (`PatchTabs` now commits the child list first
@@ -1068,7 +1337,7 @@ charts and dials need demonstrated demand.
 
 ### FW-014 Evaluate broader expansion
 
-Status December 4, 2026: **Done — repeating playback prepared for 1.4.0**.
+Status December 4, 2026: **Done — repeating playback shipped in 1.4.0 (`05b4340`)**.
 GuidedGrade's pinned-1.3.0 gap (an MCP halo needing a native `DoubleAnimation`)
 supplied the concrete consumer case. `AnimationSpec` keeps its shipped
 constructor and gains additive `RepeatCount` (`RepeatForever` = -1),
@@ -1109,8 +1378,8 @@ virtualized mount-through-layout at −0.59% while the inclusive metric swings
 −12.87% and a full-list identical-binary mount flags +15.13% — attribution the
 gate previously could not make. Inclusive metric, budgets and release
 eligibility are unchanged.
-Availability for GuidedGrade: prepared as 1.4.0; the pinned 1.3.0 package is
-unchanged and adoption requires the 1.4.0 publication gates to pass. Layout motion,
+Availability for GuidedGrade: shipped in `1.4.0` from `05b4340` ([Validate 47376784986](https://github.com/signalnotnoise/ui-framework/actions/runs/47376784986),
+[Publish NuGet 47379719808](https://github.com/signalnotnoise/ui-framework/actions/runs/47379719808); [release record](releases/1.4.0.md)); layout motion,
 springs, sequences, completion callbacks and non-Windows renderers remain
 separately deferred. Review follow-up same day: unloading a loop left the
 static `SystemParameters.StaticPropertyChanged` subscription rooting the frame
@@ -1599,27 +1868,39 @@ in `0.1.0-alpha.4` under FW-001.
 | FW-005 | October 29, 2026 | Existing editing safeguards and automated checks supplemented by user-confirmed physical IME editing/recycling pass. | [Manual acceptance](manual-acceptance-2026-10-29.md) |
 | FW-006 | October 29, 2026 | Existing accessibility/contrast implementation and checks supplemented by user-confirmed Windows contrast pass; earlier Narrator/scaling passes retained. | [Manual acceptance](manual-acceptance-2026-10-29.md) |
 | FW-023 | November 13, 2026 | Portable C# UI skill, local installation and reproducible native before/after GIF; build, visual inspection, skill/media, docs and graph checks pass. Included in this commit. | [Usage and evidence](agent-skill.md) |
-
-
-### FW-025 Add contextual runtime failure diagnostics
-
-Status: **Deferred — post-v1**. Split from FW-018 November 15, 2026 by user decision.
-Evaluate actionable component/key context for invalid views, rendering failures,
-unexpected rebuilds and cleanup failures. Preserve existing exception behavior;
-do not mask application errors. Any opt-in instrumentation needs measured enabled
-and disabled overhead. A full rebuild inspector is not implied. This is not a v1
-release blocker; resource-lifetime and memory acceptance remain in FW-018.
-
-### FW-026 Revalidate physical Narrator after peer-cache cleanup
-
-Status: **Deferred — post-v1 follow-up**. Split from FW-018 November 15, 2026 by
-user decision. Exercise virtual-row discovery, recycling, focus and removed-key
-reuse with physical Narrator against the production peer-cache cleanup; record
-OS, build and observed behavior. Existing automated peer checks and October manual
-acceptance remain evidence, but do not establish a new physical pass. Consider
-sustained external-client retention separately if the workload warrants it. This
-follow-up is not a v1 blocker under the agreed scope; any discovered correctness
-regression must be triaged on its own evidence.
+| FW-010 | November 11, 2026 | Completed asynchronous native/WebView2 ownership checks (`9/9` interactive, `42/42` shutdown/recovery, `270` lifetime cycles). | [Native contract](native-provider-stall-policy.md), [final evidence](webview2-final-2026-11-11.md) |
+| FW-018 | November 15, 2026 | Completed resource-lifetime checks, peer-cache cleanup and 12/12 frozen-budget memory runs; deferred extra diagnostics (FW-025) and Narrator revalidation (FW-026). | [Budget contract](memory-budgets.md), [validation evidence](fw018-memory-budgets-2026-11-15.md) |
+| FW-012 | November 15, 2026 | Reconciled release history (`alpha.7`/`42d6617`) and separated published status from uncommitted and deferred work. | [Reconciliation audit](fw012-release-reconciliation-2026-11-15.md) |
+| FW-017 | November 15, 2026 | Completed cohesive theme/visual acceptance across 8 inspected native renders and 44 styling/layout tests. | [Acceptance and evidence](fw017-appearance-acceptance-2026-11-15.md) |
+| FW-019 | November 15, 2026 | Validated standalone `PackageWorkspace` installation and `alpha.6` → `alpha.7` source/binary upgrades across 14 processes. | [Adoption evidence](fw019-package-adoption-2026-11-15.md) |
+| FW-024 | November 13 / November 15, 2026 | Reconciled `alpha.7` (`c5d639b`) publication, hosted gates and public DLL parity. | [Release record](releases/0.1.0-alpha.7.md) |
+| FW-027 | November 15, 2026 | Packaged and validated `0.1.0-alpha.8-local.1` locally (176 tests, 32/32 vs `c5d639b`, 14 upgrade processes). | [Candidate and results](fw027-local-candidate-2026-11-15.md) |
+| FW-028 | November 15, 2026 | Published `1.0.0` from `cbd85b8`; Validate `43719989593` and Publish NuGet `43721319796` passed, public installation and DLL parity verified. | [Release record](releases/1.0.0.md) |
+| FW-029 | November 20, 2026 | Shipped corrected embedded package README in `1.1.0`; public README hash matched hosted artifact (`1.0.0` left immutable). | [Release record](releases/1.1.0.md) |
+| FW-030 | November 15, 2026 | Generated version-labelled skill API reference and compiled behavioral examples (`86295e4`). | [Skill validation](agent-skill.md#phase-1-verification--november-15-2026-fw-030) |
+| FW-031 | November 15, 2026 | Added local pushed-range `[skip performance]` check (`scripts/performance-required.py`, 6 tests). | [Releasing policy](releasing.md#decide-performance-coverage-before-pushing) |
+| FW-032 | November 15, 2026 | Added local `--docs-only` `[docs only]` push marker selector (7 tests). | [Releasing policy](releasing.md#fast-documentation-and-skill-content-pushes) |
+| FW-033 | November 15, 2026 | Delivered `LogViewer` (Trace) multi-pane showcase with 60 native checks and slim dark scrollbars. | [Trace log viewer](../samples/LogViewer/README.md) |
+| FW-034 | November 19, 2026 | Passed exact-commit CI (`e624f76`), live desktop pass, 30s walkthrough recording and 10-check skill pilot. | [Skill pilot](agent-skill.md#controlled-first-draft-pilot--november-19-2026-fw-034) |
+| FW-035 | November 19, 2026 | Updated README lead with verified Trace walkthrough, SDK prerequisites and skill links. | [README](../README.md) |
+| FW-036 | November 20, 2026 | Shipped opacity/translation animation first slice in `1.1.0` (`7c1fff5`, hosted Validate/Publish 32/32, public upgrades). | [Release record](releases/1.1.0.md), [animation contract](animation.md) |
+| FW-037 | November 20, 2026 | Added `VectorIcon`, `UI.Icon` and accessible `UI.IconButton` (206 tests, 24/24 perf); shipped in `1.2.0`. | [Vector icons](icons.md), [performance evidence](performance-evidence/2026-11-20-icons/README.md) |
+| FW-038 | November 20, 2026 | Added `Spacing`/`Typography`/`Radii`/`Icons` design token scales (212 tests, 24/24 perf); shipped in `1.2.0`. | [Design tokens](design-tokens.md), [performance evidence](performance-evidence/2026-11-20-design-tokens/README.md) |
+| FW-039 | November 20, 2026 | Published `1.2.0` from `5be84d6` (Validate `44865868498`, Publish NuGet `44867087790` 32/32, public upgrades and hash match). | [Release record](releases/1.2.0.md) |
+| FW-040 | November 21, 2026 | Added independent `.Tooltip(string?)` on buttons (229 tests, 32/32 local perf); shipped in `1.3.0`. | [Tooltips](tooltips.md), [evidence](fw040-tooltips-2026-11-21.md) |
+| FW-041 | November 21, 2026 | Clarified frame vs native icon-button sizing with compiled toolbar recipe (43 focused checks, 24 captures); published in `1.3.0`. | [Icon sizing](icons.md), [evidence](fw041-icon-button-sizing-2026-11-21.md) |
+| FW-013 | December 4, 2026 | Added `UI.Tabs`, `UI.Progress`/`ProgressIndeterminate`, `UI.Link`, `UI.Overlay`, `TextAlign`; shipped in `1.4.0` (`05b4340`). | [Controls contract](controls.md), [release record](releases/1.4.0.md) |
+| FW-014 | December 4, 2026 | Added repeating playback (`RepeatCount`/`AutoReverse`/`Loop`/`Pulse`); shipped in `1.4.0` (`05b4340`, hosted Validate `47376784986`, Publish NuGet `47379719808`). | [Animation contract](animation.md#repeating-playback-fw-014), [release record](releases/1.4.0.md) |
+| FW-042 | December 9, 2026 | Added `StatusTokens`, `ThemeStyles.WithSystemHighContrast` and `ThemeScope`; shipped in `1.5.0` (`eab7af3`). | [Design tokens](design-tokens.md), [release record](releases/1.5.0.md) |
+| FW-043 | December 9, 2026 | Added `BorderSpec`, `View.Border` and `UI.Box()` (`BoxElement`); shipped in `1.5.0` (`eab7af3`). | [Layout/styling](layout-styling.md), [release record](releases/1.5.0.md) |
+| FW-044 | December 9, 2026 | Added `.Compact()`, `ButtonStyleKind.Tab` and `.IsSelected()`; shipped in `1.5.0` (`eab7af3`). | [Icons](icons.md#compact-and-flat-icon-buttons), [release record](releases/1.5.0.md) |
+| FW-045 | December 9, 2026 | Added `SplitPaneTarget`, `.CollapseSecond()` and `.SplitSizedPane()`; shipped in `1.5.0` (`eab7af3`). | [Workspace layout](workspace-layout.md), [release record](releases/1.5.0.md) |
+| FW-046 | December 9, 2026 | Added opt-in `ThemeStyles.ApplyNativeChrome` and verified vertical-only `UI.Scroll`; shipped in `1.5.0` (`eab7af3`). | [Layout/styling](layout-styling.md), [release record](releases/1.5.0.md) |
+| FW-047 | December 9, 2026 | Added UI-thread `FocusHandle` and `.Focus(...)`; shipped in `1.5.0` (`eab7af3`, hosted Validate `48376169813`, Publish NuGet `48402275565`, Dec 15 public restore verified). | [Editors](editors.md#declarative-keyboard-focus-150), [release record](releases/1.5.0.md) |
+| FW-008 | December 15, 2026 | Added single-line `TextField.OnSubmit(Action?)` with lazy `TextFieldSubmit`, IME/enabled/disposal guards, 276 checks, API guards, and 32/32 vs `78c88fb` (`fw008-vs-150` + focused repeat recorded). Prepared in `1.6.0` candidate (uncommitted). | [Editors](editors.md#textfield-and-texteditor), [Release record](releases/1.6.0.md) |
+| FW-049 | December 15, 2026 | Added scoped `ThemeStyles.Apply` styling (`TabStyles`, `ProgressBarStyles`, `LinkStyles`) for 1.4.0 controls, `Link.Foreground(...)` override, and `PreserveNative` `Hyperlink` isolation. Prepared in `1.6.0` candidate (uncommitted); 282/282 tests, API guards, 32/32 perf (`vs-150` & `vs-baseline`). | [Controls](controls.md), [Release record](releases/1.6.0.md) |
+| FW-050 | December 15, 2026 | Added parent-filled `UI.VirtualList(IEnumerable<View> rows)` overload with bounded unbounded-measure fallback and non-positive height rejection. Prepared in `1.6.0` candidate (uncommitted); 282/282 tests, API guards, 32/32 perf (`vs-150` & `vs-baseline`). | [Virtualization](virtualization.md), [Release record](releases/1.6.0.md) |
+| FW-051 | December 15, 2026 | Added `.Placeholder(string?)`, `FontWeightKind`/`.FontWeight(FontWeightKind?)`, `.FontFamily(string?)`/`.Monospace()` (`TypographyTokens.MonospaceFontFamily`), and `.SingleLine()` in `ViewExtras` with lazy `InputPlaceholder`/`PlaceholderText`. Prepared in `1.6.0` candidate (uncommitted); 282/282 tests, API guards, 32/32 perf (`vs-150` & `vs-baseline`). | [Editors](editors.md), [Layout/styling](layout-styling.md), [Release record](releases/1.6.0.md) |
 
 
 ### FW-027 Package current source and validate against alpha.7

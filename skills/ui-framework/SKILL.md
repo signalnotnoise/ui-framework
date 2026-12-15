@@ -55,6 +55,15 @@ Read [the composition recipe](references/composition.md) for a concrete componen
   `SplitPaneTarget`/`.CollapseSecond()`/`.SplitSizedPane()`, and
   `FocusHandle`/`.Focus()` require 1.5.0 or later and are absent from 1.4.0 and
   earlier. Check consumer package version before using them.
+- Text submission, themed 1.4.0 controls, fill-height virtualization, input
+  placeholders, and typography modifiers: `TextField.OnSubmit(Action?)`, scoped
+  `ThemeStyles.Apply` styling for `TabControl`/`TabItem`, `ProgressBar`, and
+  `Hyperlink` (with explicit `Link.Foreground(...)` and `PreserveNative`
+  `Hyperlink` isolation), parent-filled `UI.VirtualList(rows)`,
+  `.Placeholder(string?)`, `FontWeightKind`/`.FontWeight(FontWeightKind?)`,
+  `.FontFamily(string?)`/`.Monospace()` (`TypographyTokens.MonospaceFontFamily`),
+  and `.SingleLine()` require 1.6.0 or later and are absent from 1.5.0 and
+  earlier. Check consumer metadata before using them.
 
 ## Design the screen
 

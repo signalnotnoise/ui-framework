@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "title": "UI Framework knowledge graph",
   "source": "repository files and curated architecture",
-  "inputDigest": "b776c4a19ce34423d35733ba7c0d5f61ac28dce764b0d3ffa4a5ba32252e270f",
+  "inputDigest": "4067c300b621128d2ee45945c312466629d364ce1139138276c6e00d40ee1a17",
   "coverage": {
     "unresolvedRelativeReferences": 60,
     "semantic": false,
@@ -185,6 +185,12 @@
       "kind": "file"
     },
     {
+      "id": "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
+      "label": "InputPlaceholder.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
       "id": "UI Framework.Wpf/Rendering/LinkElement.cs",
       "label": "LinkElement.cs",
       "group": "UI Framework.Wpf",
@@ -209,8 +215,26 @@
       "kind": "file"
     },
     {
+      "id": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "label": "PlaceholderText.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
+      "id": "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+      "label": "TextFieldSubmit.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
       "id": "UI Framework.Wpf/Styling/ButtonContentPresenter.cs",
       "label": "ButtonContentPresenter.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
+      "id": "UI Framework.Wpf/Styling/LinkStyles.cs",
+      "label": "LinkStyles.cs",
       "group": "UI Framework.Wpf",
       "kind": "file"
     },
@@ -239,8 +263,20 @@
       "kind": "file"
     },
     {
+      "id": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "label": "ProgressBarStyles.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
       "id": "UI Framework.Wpf/Styling/ScrollBarStyles.cs",
       "label": "ScrollBarStyles.cs",
+      "group": "UI Framework.Wpf",
+      "kind": "file"
+    },
+    {
+      "id": "UI Framework.Wpf/Styling/TabStyles.cs",
+      "label": "TabStyles.cs",
       "group": "UI Framework.Wpf",
       "kind": "file"
     },
@@ -523,6 +559,12 @@
     {
       "id": "UI Framework/Styling/ButtonStyleKind.cs",
       "label": "ButtonStyleKind.cs",
+      "group": "UI Framework",
+      "kind": "file"
+    },
+    {
+      "id": "UI Framework/Styling/FontWeightKind.cs",
+      "label": "FontWeightKind.cs",
       "group": "UI Framework",
       "kind": "file"
     },
@@ -37007,6 +37049,12 @@
       "kind": "file"
     },
     {
+      "id": "docs/releases/1.6.0.md",
+      "label": "1.6.0.md",
+      "group": "docs",
+      "kind": "file"
+    },
+    {
       "id": "docs/releasing.md",
       "label": "releasing.md",
       "group": "docs",
@@ -38903,6 +38951,12 @@
       "kind": "file"
     },
     {
+      "id": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+      "label": "ReusableControlThemeTests.cs",
+      "group": "tests",
+      "kind": "file"
+    },
+    {
       "id": "tests/UI Framework.Checks/ReusableControlsTests.cs",
       "label": "ReusableControlsTests.cs",
       "group": "tests",
@@ -39001,6 +39055,12 @@
     {
       "id": "tests/UI Framework.Checks/TooltipTests.cs",
       "label": "TooltipTests.cs",
+      "group": "tests",
+      "kind": "file"
+    },
+    {
+      "id": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
+      "label": "TypographyAndPlaceholderTests.cs",
       "group": "tests",
       "kind": "file"
     },
@@ -39589,20 +39649,25 @@
       "id": "concept:editors",
       "label": "Text editors, passwords and selectors",
       "status": "implemented",
-      "summary": "Core describes bound multiline text, masked passwords, indexed pickers, and FocusHandle keyboard-focus handles (FW-047). WPF owns native editing, read-only selection, bounded undo, theme integration, feedback suppression, lazy NodeFocus attachment/selection, and vertical-only Scroll clamping.",
+      "summary": "Core describes bound multiline text, masked passwords, indexed pickers, FW-008 single-line TextField.OnSubmit, FW-051 .Placeholder(string?) hints on TextField/TextEditor/PasswordField, and FocusHandle keyboard-focus handles (FW-047). WPF owns native editing, read-only selection, bounded undo, theme integration, feedback suppression, lazy TextFieldSubmit Enter/IME handling, lazy InputPlaceholder/PlaceholderText overlay with HelpText and focus preservation, lazy NodeFocus attachment/selection, and vertical-only Scroll clamping.",
       "sources": [
         "UI Framework/UI.cs",
         "UI Framework/View.cs",
+        "UI Framework/ViewExtras.cs",
         "UI Framework/ViewKind.cs",
         "UI Framework/Controls/FocusHandle.cs",
         "UI Framework.Wpf/Rendering/Node.cs",
         "UI Framework.Wpf/Rendering/NodeFocus.cs",
+        "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+        "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+        "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
         "UI Framework.Wpf/ViewHost.cs",
         "UI Framework.Wpf/Styling/ThemeStyles.cs",
         "tests/UI Framework.Checks/EditorTests.cs",
         "tests/UI Framework.Checks/CompactInputTests.cs",
         "tests/UI Framework.Checks/PickerStyleTests.cs",
         "tests/UI Framework.Checks/FocusAndScrollTests.cs",
+        "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
         "UI Framework.Wpf/Styling/PickerStyles.cs",
         "docs/editors.md"
       ],
@@ -39613,13 +39678,14 @@
       "id": "concept:layoutstyle",
       "label": "Responsive layout and scoped styling",
       "status": "implemented",
-      "summary": "Core defines weighted rows/columns, docking, split panes (with first or second sizing and collapse), adaptive grids, alignment, Box primitives, frame borders, compact/tab button modifiers, and theme tokens including semantic StatusTokens. WPF owns measurement, native splitter input, templates, interaction states, ThemeStyles.WithSystemHighContrast, ThemeScope weak propagation, and opt-in ApplyNativeChrome for ScrollBar/Menu/ContextMenu/MenuItem/ListBoxItem. Applications own native content, pane sizing, validation rules, and data templates. Version 1.5.0 (FW-042 through FW-047) additions pack sparse View metadata in ViewExtras and pass 272 checks plus 32/32 performance checks against both 05b4340 and accepted baseline 78c88fb.",
+      "summary": "Core defines weighted rows/columns, docking, split panes (with first or second sizing and collapse), adaptive grids, alignment, Box primitives, frame borders, compact/tab button modifiers, FW-051 typography modifiers (FontWeightKind, .FontWeight, .FontFamily, .Monospace, .SingleLine), and theme tokens including semantic StatusTokens. WPF owns measurement, native splitter input, templates, interaction states, ThemeStyles.WithSystemHighContrast, ThemeScope weak propagation, opt-in ApplyNativeChrome for ScrollBar/Menu/ContextMenu/MenuItem/ListBoxItem, and FW-049 scoped ThemeStyles.Apply templates for TabControl/TabItem, ProgressBar, Hyperlink, and PlaceholderText. Applications own native content, pane sizing, validation rules, and data templates. Version 1.5.0 (FW-042 through FW-047) additions pack sparse View metadata in ViewExtras and pass 272 checks plus 32/32 performance checks against both 05b4340 and accepted baseline 78c88fb; post-1.5.0 source-only FW-049..FW-051 pass 282 checks and 32/32 performance checks against both eab7af3 and 78c88fb.",
       "sources": [
         "UI Framework/Layout/ViewAlignment.cs",
         "UI Framework/Styling/ThemeTokens.cs",
         "UI Framework/Styling/StatusTokens.cs",
         "UI Framework/Styling/BorderSpec.cs",
         "UI Framework/Styling/ButtonStyleKind.cs",
+        "UI Framework/Styling/FontWeightKind.cs",
         "UI Framework.Wpf/Layout/AdaptivePanel.cs",
         "UI Framework/Layout/SplitAxis.cs",
         "UI Framework/Layout/SplitPaneTarget.cs",
@@ -39634,6 +39700,10 @@
         "UI Framework.Wpf/Styling/MenuStyles.cs",
         "UI Framework.Wpf/Styling/MenuChromeStyleSelector.cs",
         "UI Framework.Wpf/Styling/ListBoxItemStyles.cs",
+        "UI Framework.Wpf/Styling/TabStyles.cs",
+        "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+        "UI Framework.Wpf/Styling/LinkStyles.cs",
+        "UI Framework.Wpf/Rendering/PlaceholderText.cs",
         "UI Framework.Wpf/Styling/ButtonContentPresenter.cs",
         "tests/UI Framework.Checks/CompactButtonTests.cs",
         "tests/UI Framework.Checks/CompactAndTabButtonTests.cs",
@@ -39649,6 +39719,8 @@
         "tests/UI Framework.Checks/ThemePropagationTests.cs",
         "tests/UI Framework.Checks/FrameBorderAndBoxTests.cs",
         "tests/UI Framework.Checks/NativeChromeStyleTests.cs",
+        "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+        "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
         "UI Framework.Wpf/Styling/ThemeColor.cs",
         "docs/accessibility-2026-10-28.md",
         "docs/contrast-allocation-investigation-2026-10-28.md",
@@ -39711,6 +39783,7 @@
         "UI Framework/ViewExtras.cs",
         "UI Framework/UI.cs",
         "UI Framework/Controls/FocusHandle.cs",
+        "UI Framework/Styling/FontWeightKind.cs",
         "docs/api-contract.md",
         "tools/Test-ApiCompatibility.ps1",
         "UI Framework/UI Framework.csproj",
@@ -40082,8 +40155,9 @@
       "id": "concept:virtualization",
       "label": "List virtualization",
       "status": "partial",
-      "summary": "WPF owns logical ordering and realization; VirtualRowPresenter owns composition, focus and snapshots. VirtualRowCollection uses row-embedded AVL links, root-verified membership and a mutation-invalidated successor cursor. Removal/disposal sever links. Empty mounts omit the permutation buffer but retain per-row notifications; optional component/focus snapshots share sparse storage. Guarded moves preserve active-editor safeguards. FW-007 is complete locally: 159 tests, 15 visual checks, 21 stress assertions and actual-window validation pass. Seven-pair 10,000-row mounts save 680,216 bytes versus the guard and 22,416 versus phase one; large reorder gains remain. Broad alpha.6 comparison is 31/32 with editor mount +14.74%; a same-binary control and separate 8/8 editor confirmation preserve and contextualize that failure, not erase it. Mixed updates improve 51.04%, allocations 20.09%. Initial-Reset batching was rejected for first-update Gen 1 pauses. Source hashes and archived evidence are verified. Budgets and accepted revision are unchanged. User confirmed passing physical IME/contrast checks on October 29, closing FW-005/FW-006; exact provider/build and logs were not supplied.",
+      "summary": "WPF owns logical ordering and realization; VirtualRowPresenter owns composition, focus and snapshots. VirtualRowCollection uses row-embedded AVL links, root-verified membership and a mutation-invalidated successor cursor. Removal/disposal sever links. Empty mounts omit the permutation buffer but retain per-row notifications; optional component/focus snapshots share sparse storage. Guarded moves preserve active-editor safeguards. Post-1.5.0 FW-050 adds UI.VirtualList(IEnumerable<View>) for parent-filled viewports (Dock, FlexColumn, SplitPane) with VirtualListControl.MeasureOverride clamping infinite vertical measure to positive ActualHeight or 300 DIP. FW-007 is complete locally: 159 tests, 15 visual checks, 21 stress assertions and actual-window validation pass. Seven-pair 10,000-row mounts save 680,216 bytes versus the guard and 22,416 versus phase one; large reorder gains remain. Broad alpha.6 comparison is 31/32 with editor mount +14.74%; a same-binary control and separate 8/8 editor confirmation preserve and contextualize that failure, not erase it. Mixed updates improve 51.04%, allocations 20.09%. Initial-Reset batching was rejected for first-update Gen 1 pauses. Source hashes and archived evidence are verified. Budgets and accepted revision are unchanged. User confirmed passing physical IME/contrast checks on October 29, closing FW-005/FW-006; exact provider/build and logs were not supplied.",
       "sources": [
+        "UI Framework/UI.cs",
         "UI Framework.Wpf/Virtualization/VirtualListControl.cs",
         "UI Framework.Wpf/Virtualization/VirtualListAutomationPeer.cs",
         "UI Framework.Wpf/Virtualization/VirtualRowAutomationPeer.cs",
@@ -40147,7 +40221,7 @@
       "id": "concept:reusablecontrols",
       "label": "Reusable controls",
       "status": "implemented",
-      "summary": "FW-013 (prepared for 1.4.0, December 4, 2026): core Tabs/Progress/Link descriptions and Overlay layout map to native WPF TabControl, ProgressBar, Hyperlink and a single-cell Grid, so templates, keyboard and automation peers stay native. Tabs reuse picker-style positional selection read-back; pages stay mounted with key/positional identity while only the selected page loads visually. Progress uses an immutable ProgressSpec validated like other view state. TextAlign/ContentAlignment aligns Text/Link content while Align keeps placing the frame. Overlay stacks children in one shared cell in declaration order, enabling concentric compositions such as PulseIndicatorExample. ViewKind grows by append-only Progress/Link/Tabs/Overlay values; ViewHost validates each kind's state before patching. Trees, menus, charts and dials stay on native interop by decision until a consumer gap is demonstrated. Review follow-up fixes: PatchTabs commits its child list before removed-page cleanup and releases added/removed pages exactly once when cleanup throws, and the Tabs selection handler ignores bubbled SelectionChanged from nested selectors.",
+      "summary": "FW-013 (prepared for 1.4.0, December 4, 2026): core Tabs/Progress/Link descriptions and Overlay layout map to native WPF TabControl, ProgressBar, Hyperlink and a single-cell Grid, so templates, keyboard and automation peers stay native. Tabs reuse picker-style positional selection read-back; pages stay mounted with key/positional identity while only the selected page loads visually. Progress uses an immutable ProgressSpec validated like other view state. TextAlign/ContentAlignment aligns Text/Link content while Align keeps placing the frame. Overlay stacks children in one shared cell in declaration order, enabling concentric compositions such as PulseIndicatorExample. ViewKind grows by append-only Progress/Link/Tabs/Overlay values; ViewHost validates each kind's state before patching. Trees, menus, charts and dials stay on native interop by decision until a consumer gap is demonstrated. Review follow-up fixes: PatchTabs commits its child list before removed-page cleanup and releases added/removed pages exactly once when cleanup throws, and the Tabs selection handler ignores bubbled SelectionChanged from nested selectors. Post-1.5.0 FW-049 adds scoped ThemeStyles.Apply styling (TabStyles, ProgressBarStyles, LinkStyles), explicit Link.Foreground(...) override and clear semantics, and PreserveNative Hyperlink isolation.",
       "sources": [
         "UI Framework/Controls/ProgressSpec.cs",
         "UI Framework/Controls/TabPage.cs",
@@ -40157,8 +40231,13 @@
         "UI Framework/ViewKind.cs",
         "UI Framework.Wpf/Rendering/LinkElement.cs",
         "UI Framework.Wpf/Rendering/Node.cs",
+        "UI Framework.Wpf/Styling/TabStyles.cs",
+        "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+        "UI Framework.Wpf/Styling/LinkStyles.cs",
+        "UI Framework.Wpf/Interop/NativeStyleResources.cs",
         "UI Framework.Wpf/ViewHost.cs",
         "tests/UI Framework.Checks/ReusableControlsTests.cs",
+        "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
         "tests/UI Framework.Checks/Probes/ThrowingUnmountProbe.cs",
         "docs/controls.md"
       ],
@@ -40354,7 +40433,7 @@
       "id": "concept:release",
       "label": "Version 1 publication and verification",
       "status": "implemented",
-      "summary": "Version 1.0.0 published November 15, 2026 from cbd85b8 after detailed acceptance a1d2ed6 and upstream integration e1aad81. Validate 43719989593 and Publish NuGet 43721319796 both pass correctness/package and 32/32 hosted performance checks against unchanged baseline 78c88fb and budgets. Local v1 Release passes 176 tests; local seven-pair accepted-baseline diagnostics pass 32/32 with 231 measured inputs matching candidate. Independent local-package and public-package alpha.7-to-v1 campaigns each pass 14 source/binary upgrade processes; public installed DLL hashes match exact uploaded packages and all 168 host/editor probes collect. Smaller public full-list update timing increases 8.28% remain preserved as diagnostics, not hidden or promoted to a gate. Both libraries and symbols are accepted and publicly indexed. PackageWorkspace now pins 1.0.0 and passes fresh locked restore. Detailed release chronology and three raw-evidence archives have SHA256 manifests. FW-028 is complete. An obsolete final preview paragraph survived in the immutable 1.0.0 embedded README; source text and the stable documentation guard are corrected, and FW-029 tracks shipping the correction in the next package version. FW-025 diagnostics and FW-026 physical Narrator revalidation remain user-deferred after v1. Historical alpha.6/alpha.7 publication and scoped manual/memory evidence remain linked without claiming new physical checks or universal performance/memory guarantees. FW-031 uses local full-pushed-range path review to authorize a [skip performance] tip commit marker. Push workflow skips the performance job before runner allocation; it trusts the marker. Unmarked pushes, all PRs, manual Validate and publication retain full comparisons. The performance-only marker retains correctness and package checks. FW-032 adds a stricter locally checked [docs only] push marker that skips Windows/performance runners while retaining graph/reference/tooling checks. Code/tool/test changes do not qualify; PR/manual/publication gates ignore both markers. November 20: FW-036 prepares 1.1.0 from the animation branch, whose exact bcdbe9f candidate passed Validate 44620484678 including 32/32 performance checks. Published 1.1.0 from 7c1fff5: Validate 44698350780 and Publish NuGet 44698350462 each pass 32/32 hosted checks against unchanged baseline and budgets. Fresh public animation installation and 14 source/binary upgrade processes pass; public DLL/README and installed assembly hashes match hosted artifacts. FW-036 and FW-029 are complete. Raw local/public and hosted evidence is preserved in docs/release-evidence/1.1.0; noisy public upgrade timing increases remain diagnostic. FW-039 published 1.2.0 from 5be84d6 on November 20: Validate 44865868498 and Publish NuGet 44867087790 each pass 32/32 hosted checks; the exact candidate also passes 32/32 locally against unchanged accepted baseline and budgets. Release passes 212 tests and sample/stress/cleanup checks. Local/public upgrades each pass 14 processes; public package DLL/README and installed assembly hashes match hosted artifacts. Both libraries and symbols were accepted; raw evidence and positive diagnostic upgrade timing changes are preserved. Version 1.3.0 published November 21 from 9aad40d (v1.3.0): FW-040 button tooltips and FW-041 compact icon guidance. Validate 44954454614 and Publish NuGet 44955746224 pass all gates and 32 performance checks each. Local release has 229 tests; local/CI upgrades pass 14 processes each. Fresh public restore, installed DLL and README provenance verified. Budgets/baseline unchanged. Version 1.4.0 published December 4, 2026 from 05b4340 after Validate and Publish NuGet passed all gates including 32/32 hosted performance checks; FW-013 reusable controls and FW-014 repeating playback shipped to NuGet.org. Version 1.5.0 (FW-042 through FW-047; FW-048 deferred) prepared December 9, 2026 with 272 tests, API guards, local package smoke and 32/32 local comparisons against 05b4340 and unchanged accepted baseline 78c88fb; publication remains conditional on exact-commit hosted Validate and Publish NuGet gates.",
+      "summary": "Version 1.0.0 published November 15, 2026 from cbd85b8 after detailed acceptance a1d2ed6 and upstream integration e1aad81. Validate 43719989593 and Publish NuGet 43721319796 both pass correctness/package and 32/32 hosted performance checks against unchanged baseline 78c88fb and budgets. Local v1 Release passes 176 tests; local seven-pair accepted-baseline diagnostics pass 32/32 with 231 measured inputs matching candidate. Independent local-package and public-package alpha.7-to-v1 campaigns each pass 14 source/binary upgrade processes; public installed DLL hashes match exact uploaded packages and all 168 host/editor probes collect. Smaller public full-list update timing increases 8.28% remain preserved as diagnostics, not hidden or promoted to a gate. Both libraries and symbols are accepted and publicly indexed. PackageWorkspace now pins 1.0.0 and passes fresh locked restore. Detailed release chronology and three raw-evidence archives have SHA256 manifests. FW-028 is complete. An obsolete final preview paragraph survived in the immutable 1.0.0 embedded README; source text and the stable documentation guard are corrected, and FW-029 tracks shipping the correction in the next package version. FW-025 diagnostics and FW-026 physical Narrator revalidation remain user-deferred after v1. Historical alpha.6/alpha.7 publication and scoped manual/memory evidence remain linked without claiming new physical checks or universal performance/memory guarantees. FW-031 uses local full-pushed-range path review to authorize a [skip performance] tip commit marker. Push workflow skips the performance job before runner allocation; it trusts the marker. Unmarked pushes, all PRs, manual Validate and publication retain full comparisons. The performance-only marker retains correctness and package checks. FW-032 adds a stricter locally checked [docs only] push marker that skips Windows/performance runners while retaining graph/reference/tooling checks. Code/tool/test changes do not qualify; PR/manual/publication gates ignore both markers. November 20: FW-036 prepares 1.1.0 from the animation branch, whose exact bcdbe9f candidate passed Validate 44620484678 including 32/32 performance checks. Published 1.1.0 from 7c1fff5: Validate 44698350780 and Publish NuGet 44698350462 each pass 32/32 hosted checks against unchanged baseline and budgets. Fresh public animation installation and 14 source/binary upgrade processes pass; public DLL/README and installed assembly hashes match hosted artifacts. FW-036 and FW-029 are complete. Raw local/public and hosted evidence is preserved in docs/release-evidence/1.1.0; noisy public upgrade timing increases remain diagnostic. FW-039 published 1.2.0 from 5be84d6 on November 20: Validate 44865868498 and Publish NuGet 44867087790 each pass 32/32 hosted checks; the exact candidate also passes 32/32 locally against unchanged accepted baseline and budgets. Release passes 212 tests and sample/stress/cleanup checks. Local/public upgrades each pass 14 processes; public package DLL/README and installed assembly hashes match hosted artifacts. Both libraries and symbols were accepted; raw evidence and positive diagnostic upgrade timing changes are preserved. Version 1.3.0 published November 21 from 9aad40d (v1.3.0): FW-040 button tooltips and FW-041 compact icon guidance. Validate 44954454614 and Publish NuGet 44955746224 pass all gates and 32 performance checks each. Local release has 229 tests; local/CI upgrades pass 14 processes each. Fresh public restore, installed DLL and README provenance verified. Budgets/baseline unchanged. Version 1.4.0 published December 4, 2026 from 05b4340 after Validate 47376784986 and Publish NuGet 47379719808 passed all gates including 32/32 hosted performance checks; FW-013 reusable controls and FW-014 repeating playback shipped to NuGet.org. Version 1.5.0 published December 9, 2026 from eab7af3 after Validate 48376169813 and Publish NuGet 48402275565 passed all gates including 32/32 hosted performance checks; FW-042 through FW-047 shipped to NuGet.org (FW-048 deferred), and a December 15 isolated NuGet.org public-restore smoke check passed with exact hosted-vs-public SHA-256 parity on Core/WPF DLLs and embedded READMEs. Version 1.6.0 candidate (FW-008, FW-049..FW-051) is prepared locally on main with 282 passing tests, PublicAPI.Shipped.txt promotion, refreshed 1.6.0 skill references, 32/32 paired benchmarks against both eab7af3 and accepted baseline 78c88fb, and PackageWorkspace upgraded from 1.0.0 to published 1.5.0 (Phase 2 bump to 1.6.0 queued after NuGet publication).",
       "sources": [
         "Directory.Build.props",
         "global.json",
@@ -40399,7 +40478,8 @@
         "docs/releases/1.3.0.md",
         "docs/release-evidence/1.3.0/manifest.json",
         "docs/releases/1.4.0.md",
-        "docs/releases/1.5.0.md"
+        "docs/releases/1.5.0.md",
+        "docs/releases/1.6.0.md"
       ],
       "group": "architecture",
       "kind": "concept"
@@ -40646,7 +40726,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 31,
+        "line": 51,
         "text": "](docs/animation.md#repeating-playback-fw-014)"
       }
     },
@@ -40656,7 +40736,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 59,
+        "line": 79,
         "text": "](docs/animation.md)"
       }
     },
@@ -40666,7 +40746,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 35,
+        "line": 55,
         "text": "](docs/controls.md)"
       }
     },
@@ -40676,7 +40756,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 49,
+        "line": 69,
         "text": "](docs/design-tokens.md)"
       }
     },
@@ -40686,7 +40766,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 71,
+        "line": 91,
         "text": "](docs/fw018-peer-cache-cleanup-2026-11-15.md)"
       }
     },
@@ -40696,7 +40776,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 52,
+        "line": 72,
         "text": "](docs/icons.md)"
       }
     },
@@ -40706,7 +40786,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 100,
+        "line": 120,
         "text": "](docs/manual-acceptance-2026-10-29.md)"
       }
     },
@@ -40716,7 +40796,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 142,
+        "line": 162,
         "text": "](docs/releases/0.1.0-alpha.5.md)"
       }
     },
@@ -40726,7 +40806,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 104,
+        "line": 124,
         "text": "](docs/releases/0.1.0-alpha.6.md)"
       }
     },
@@ -40736,7 +40816,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 81,
+        "line": 101,
         "text": "](docs/releases/0.1.0-alpha.7.md)"
       }
     },
@@ -40746,7 +40826,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 67,
+        "line": 87,
         "text": "](docs/releases/1.0.0.md)"
       }
     },
@@ -40756,7 +40836,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 44,
+        "line": 64,
         "text": "](docs/releases/1.3.0.md)"
       }
     },
@@ -40766,8 +40846,18 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 23,
+        "line": 43,
         "text": "](docs/releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "CHANGELOG.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "CHANGELOG.md",
+        "line": 6,
+        "text": "](docs/releases/1.6.0.md)"
       }
     },
     {
@@ -40776,7 +40866,7 @@
       "kind": "links",
       "evidence": {
         "path": "CHANGELOG.md",
-        "line": 124,
+        "line": 144,
         "text": "](docs/virtualization.md)"
       }
     },
@@ -40816,7 +40906,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 212,
+        "line": 211,
         "text": "](docs/accessibility-2026-10-26.md)"
       }
     },
@@ -40836,7 +40926,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 88,
+        "line": 87,
         "text": "](docs/agent-skill.md)"
       }
     },
@@ -40846,7 +40936,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 94,
+        "line": 93,
         "text": "](docs/agent-skill.md#controlled-first-draft-pilot--november-19-2026-fw-034)"
       }
     },
@@ -40866,7 +40956,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 125,
+        "line": 124,
         "text": "](docs/application-cleanup-policy-2026-09-25.md)"
       }
     },
@@ -40876,7 +40966,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 167,
+        "line": 166,
         "text": "](docs/bindings.md)"
       }
     },
@@ -40886,7 +40976,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 213,
+        "line": 212,
         "text": "](docs/error-recovery.md)"
       }
     },
@@ -40896,7 +40986,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 191,
+        "line": 190,
         "text": "](docs/knowledge-graph.md)"
       }
     },
@@ -40906,7 +40996,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 223,
+        "line": 222,
         "text": "](docs/knowledge-graph/README.md)"
       }
     },
@@ -40916,7 +41006,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 232,
+        "line": 231,
         "text": "](docs/knowledge-graph/README.md#visual-git-history)"
       }
     },
@@ -40926,7 +41016,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 82,
+        "line": 81,
         "text": "](docs/launchpad.md)"
       }
     },
@@ -40936,7 +41026,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 175,
+        "line": 174,
         "text": "](docs/layout-styling.md)"
       }
     },
@@ -40946,7 +41036,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 215,
+        "line": 214,
         "text": "](docs/navigation.md)"
       }
     },
@@ -40956,7 +41046,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 51,
+        "line": 50,
         "text": "](docs/package-readme.md)"
       }
     },
@@ -40966,7 +41056,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 171,
+        "line": 170,
         "text": "](docs/performance-results.md)"
       }
     },
@@ -40976,28 +41066,28 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 169,
+        "line": 168,
         "text": "](docs/performance.md)"
       }
     },
     {
       "source": "README.md",
-      "target": "docs/releases/1.5.0.md",
+      "target": "docs/releases/1.6.0.md",
       "kind": "links",
       "evidence": {
         "path": "README.md",
         "line": 7,
-        "text": "](docs/releases/1.5.0.md)"
+        "text": "](docs/releases/1.6.0.md)"
       }
     },
     {
       "source": "README.md",
-      "target": "docs/releases/1.5.0.md",
+      "target": "docs/releases/1.6.0.md",
       "kind": "links",
       "evidence": {
         "path": "README.md",
         "line": 41,
-        "text": "](docs/releases/1.5.0.md)"
+        "text": "](docs/releases/1.6.0.md)"
       }
     },
     {
@@ -41016,7 +41106,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 52,
+        "line": 51,
         "text": "](docs/releasing.md)"
       }
     },
@@ -41026,7 +41116,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 173,
+        "line": 172,
         "text": "](docs/stress-lab.md)"
       }
     },
@@ -41036,7 +41126,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 119,
+        "line": 118,
         "text": "](docs/timing-bottleneck-2026-10-24.md)"
       }
     },
@@ -41046,7 +41136,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 173,
+        "line": 172,
         "text": "](docs/virtualization.md)"
       }
     },
@@ -41056,7 +41146,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 211,
+        "line": 210,
         "text": "](docs/virtualization.md)"
       }
     },
@@ -41066,7 +41156,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 214,
+        "line": 213,
         "text": "](docs/virtualization.md)"
       }
     },
@@ -41086,7 +41176,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 70,
+        "line": 69,
         "text": "](samples/PackageWorkspace/README.md)"
       }
     },
@@ -41106,7 +41196,7 @@
       "kind": "links",
       "evidence": {
         "path": "README.md",
-        "line": 86,
+        "line": 85,
         "text": "](skills/ui-framework/SKILL.md)"
       }
     },
@@ -41855,7 +41945,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/5/sources/8"
+        "jsonPointer": "/nodes/5/sources/9"
       }
     },
     {
@@ -41869,11 +41959,20 @@
     },
     {
       "source": "concept:api",
+      "target": "UI Framework/Styling/FontWeightKind.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/5/sources/5"
+      }
+    },
+    {
+      "source": "concept:api",
       "target": "UI Framework/UI Framework.csproj",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/5/sources/7"
+        "jsonPointer": "/nodes/5/sources/8"
       }
     },
     {
@@ -41945,7 +42044,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/5/sources/5"
+        "jsonPointer": "/nodes/5/sources/6"
       }
     },
     {
@@ -41954,7 +42053,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/5/sources/6"
+        "jsonPointer": "/nodes/5/sources/7"
       }
     },
     {
@@ -42724,16 +42823,16 @@
     },
     {
       "source": "concept:editors",
-      "target": "UI Framework.Wpf/Rendering/Node.cs",
+      "target": "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/4"
+        "jsonPointer": "/nodes/2/sources/9"
       }
     },
     {
       "source": "concept:editors",
-      "target": "UI Framework.Wpf/Rendering/NodeFocus.cs",
+      "target": "UI Framework.Wpf/Rendering/Node.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
@@ -42742,25 +42841,7 @@
     },
     {
       "source": "concept:editors",
-      "target": "UI Framework.Wpf/Styling/PickerStyles.cs",
-      "kind": "evidenced by",
-      "evidence": {
-        "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/12"
-      }
-    },
-    {
-      "source": "concept:editors",
-      "target": "UI Framework.Wpf/Styling/ThemeStyles.cs",
-      "kind": "evidenced by",
-      "evidence": {
-        "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/7"
-      }
-    },
-    {
-      "source": "concept:editors",
-      "target": "UI Framework.Wpf/ViewHost.cs",
+      "target": "UI Framework.Wpf/Rendering/NodeFocus.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
@@ -42769,11 +42850,56 @@
     },
     {
       "source": "concept:editors",
+      "target": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/8"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/7"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "UI Framework.Wpf/Styling/PickerStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/17"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "UI Framework.Wpf/Styling/ThemeStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/11"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "UI Framework.Wpf/ViewHost.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/10"
+      }
+    },
+    {
+      "source": "concept:editors",
       "target": "UI Framework/Controls/FocusHandle.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/3"
+        "jsonPointer": "/nodes/2/sources/4"
       }
     },
     {
@@ -42796,11 +42922,20 @@
     },
     {
       "source": "concept:editors",
-      "target": "UI Framework/ViewKind.cs",
+      "target": "UI Framework/ViewExtras.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
         "jsonPointer": "/nodes/2/sources/2"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "UI Framework/ViewKind.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/3"
       }
     },
     {
@@ -42818,7 +42953,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/13"
+        "jsonPointer": "/nodes/2/sources/18"
       }
     },
     {
@@ -42827,7 +42962,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/9"
+        "jsonPointer": "/nodes/2/sources/13"
       }
     },
     {
@@ -42836,7 +42971,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/8"
+        "jsonPointer": "/nodes/2/sources/12"
       }
     },
     {
@@ -42845,7 +42980,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/11"
+        "jsonPointer": "/nodes/2/sources/15"
       }
     },
     {
@@ -42854,7 +42989,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/2/sources/10"
+        "jsonPointer": "/nodes/2/sources/14"
+      }
+    },
+    {
+      "source": "concept:editors",
+      "target": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/2/sources/16"
       }
     },
     {
@@ -43790,7 +43934,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/55"
+        "jsonPointer": "/nodes/3/sources/62"
       }
     },
     {
@@ -43799,7 +43943,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/5"
+        "jsonPointer": "/nodes/3/sources/6"
       }
     },
     {
@@ -43808,7 +43952,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/9"
+        "jsonPointer": "/nodes/3/sources/10"
       }
     },
     {
@@ -43817,7 +43961,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/10"
+        "jsonPointer": "/nodes/3/sources/11"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/23"
       }
     },
     {
@@ -43826,7 +43979,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/19"
+        "jsonPointer": "/nodes/3/sources/24"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "UI Framework.Wpf/Styling/LinkStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/22"
       }
     },
     {
@@ -43835,7 +43997,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/18"
+        "jsonPointer": "/nodes/3/sources/19"
       }
     },
     {
@@ -43844,7 +44006,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/17"
+        "jsonPointer": "/nodes/3/sources/18"
       }
     },
     {
@@ -43853,7 +44015,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/16"
+        "jsonPointer": "/nodes/3/sources/17"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/21"
       }
     },
     {
@@ -43862,7 +44033,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/15"
+        "jsonPointer": "/nodes/3/sources/16"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "UI Framework.Wpf/Styling/TabStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/20"
       }
     },
     {
@@ -43871,7 +44051,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/37"
+        "jsonPointer": "/nodes/3/sources/44"
       }
     },
     {
@@ -43880,7 +44060,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/34"
+        "jsonPointer": "/nodes/3/sources/41"
       }
     },
     {
@@ -43889,7 +44069,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/29"
+        "jsonPointer": "/nodes/3/sources/34"
       }
     },
     {
@@ -43898,7 +44078,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/14"
+        "jsonPointer": "/nodes/3/sources/15"
       }
     },
     {
@@ -43907,7 +44087,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/13"
+        "jsonPointer": "/nodes/3/sources/14"
       }
     },
     {
@@ -43916,7 +44096,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/26"
+        "jsonPointer": "/nodes/3/sources/31"
       }
     },
     {
@@ -43925,7 +44105,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/6"
+        "jsonPointer": "/nodes/3/sources/7"
       }
     },
     {
@@ -43934,7 +44114,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/8"
+        "jsonPointer": "/nodes/3/sources/9"
       }
     },
     {
@@ -43943,7 +44123,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/7"
+        "jsonPointer": "/nodes/3/sources/8"
       }
     },
     {
@@ -43975,11 +44155,20 @@
     },
     {
       "source": "concept:layoutstyle",
+      "target": "UI Framework/Styling/FontWeightKind.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/5"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
       "target": "UI Framework/Styling/IconTokens.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/54"
+        "jsonPointer": "/nodes/3/sources/61"
       }
     },
     {
@@ -43988,7 +44177,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/53"
+        "jsonPointer": "/nodes/3/sources/60"
       }
     },
     {
@@ -43997,7 +44186,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/51"
+        "jsonPointer": "/nodes/3/sources/58"
       }
     },
     {
@@ -44024,7 +44213,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/52"
+        "jsonPointer": "/nodes/3/sources/59"
       }
     },
     {
@@ -44042,7 +44231,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/35"
+        "jsonPointer": "/nodes/3/sources/42"
       }
     },
     {
@@ -44051,7 +44240,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/43"
+        "jsonPointer": "/nodes/3/sources/50"
       }
     },
     {
@@ -44060,7 +44249,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/22"
+        "jsonPointer": "/nodes/3/sources/27"
       }
     },
     {
@@ -44069,7 +44258,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/36"
+        "jsonPointer": "/nodes/3/sources/43"
       }
     },
     {
@@ -44078,7 +44267,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/57"
+        "jsonPointer": "/nodes/3/sources/64"
       }
     },
     {
@@ -44087,7 +44276,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/47"
+        "jsonPointer": "/nodes/3/sources/54"
       }
     },
     {
@@ -44096,7 +44285,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/41"
+        "jsonPointer": "/nodes/3/sources/48"
       }
     },
     {
@@ -44105,7 +44294,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/28"
+        "jsonPointer": "/nodes/3/sources/33"
       }
     },
     {
@@ -44114,7 +44303,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/42"
+        "jsonPointer": "/nodes/3/sources/49"
       }
     },
     {
@@ -44123,7 +44312,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/58"
+        "jsonPointer": "/nodes/3/sources/65"
       }
     },
     {
@@ -44132,7 +44321,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/38"
+        "jsonPointer": "/nodes/3/sources/45"
       }
     },
     {
@@ -44141,7 +44330,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/40"
+        "jsonPointer": "/nodes/3/sources/47"
       }
     },
     {
@@ -44150,7 +44339,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/48"
+        "jsonPointer": "/nodes/3/sources/55"
       }
     },
     {
@@ -44159,7 +44348,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/12"
+        "jsonPointer": "/nodes/3/sources/13"
       }
     },
     {
@@ -44168,7 +44357,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/24"
+        "jsonPointer": "/nodes/3/sources/29"
       }
     },
     {
@@ -44177,7 +44366,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/46"
+        "jsonPointer": "/nodes/3/sources/53"
       }
     },
     {
@@ -44186,7 +44375,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/44"
+        "jsonPointer": "/nodes/3/sources/51"
       }
     },
     {
@@ -44195,7 +44384,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/23"
+        "jsonPointer": "/nodes/3/sources/28"
       }
     },
     {
@@ -44204,7 +44393,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/21"
+        "jsonPointer": "/nodes/3/sources/26"
       }
     },
     {
@@ -44213,7 +44402,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/20"
+        "jsonPointer": "/nodes/3/sources/25"
       }
     },
     {
@@ -44222,7 +44411,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/30"
+        "jsonPointer": "/nodes/3/sources/35"
       }
     },
     {
@@ -44231,7 +44420,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/56"
+        "jsonPointer": "/nodes/3/sources/63"
       }
     },
     {
@@ -44240,7 +44429,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/32"
+        "jsonPointer": "/nodes/3/sources/37"
       }
     },
     {
@@ -44249,7 +44438,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/25"
+        "jsonPointer": "/nodes/3/sources/30"
       }
     },
     {
@@ -44258,21 +44447,12 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/33"
+        "jsonPointer": "/nodes/3/sources/38"
       }
     },
     {
       "source": "concept:layoutstyle",
-      "target": "tests/UI Framework.Checks/ThemePropagationTests.cs",
-      "kind": "evidenced by",
-      "evidence": {
-        "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/31"
-      }
-    },
-    {
-      "source": "concept:layoutstyle",
-      "target": "tests/UI Framework.Checks/ThemeResourceUpdateTests.cs",
+      "target": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
@@ -44281,11 +44461,38 @@
     },
     {
       "source": "concept:layoutstyle",
+      "target": "tests/UI Framework.Checks/ThemePropagationTests.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/36"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "tests/UI Framework.Checks/ThemeResourceUpdateTests.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/46"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
       "target": "tests/UI Framework.Checks/ToggleStyleTests.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/27"
+        "jsonPointer": "/nodes/3/sources/32"
+      }
+    },
+    {
+      "source": "concept:layoutstyle",
+      "target": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/3/sources/40"
       }
     },
     {
@@ -44294,7 +44501,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/11"
+        "jsonPointer": "/nodes/3/sources/12"
       }
     },
     {
@@ -44303,7 +44510,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/50"
+        "jsonPointer": "/nodes/3/sources/57"
       }
     },
     {
@@ -44312,7 +44519,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/49"
+        "jsonPointer": "/nodes/3/sources/56"
       }
     },
     {
@@ -44321,7 +44528,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/3/sources/45"
+        "jsonPointer": "/nodes/3/sources/52"
       }
     },
     {
@@ -46585,6 +46792,15 @@
     },
     {
       "source": "concept:release",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/33/sources/44"
+      }
+    },
+    {
+      "source": "concept:release",
       "target": "docs/releasing.md",
       "kind": "evidenced by",
       "evidence": {
@@ -46774,6 +46990,15 @@
     },
     {
       "source": "concept:reusablecontrols",
+      "target": "UI Framework.Wpf/Interop/NativeStyleResources.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/25/sources/11"
+      }
+    },
+    {
+      "source": "concept:reusablecontrols",
       "target": "UI Framework.Wpf/Rendering/LinkElement.cs",
       "kind": "evidenced by",
       "evidence": {
@@ -46792,11 +47017,38 @@
     },
     {
       "source": "concept:reusablecontrols",
-      "target": "UI Framework.Wpf/ViewHost.cs",
+      "target": "UI Framework.Wpf/Styling/LinkStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/25/sources/10"
+      }
+    },
+    {
+      "source": "concept:reusablecontrols",
+      "target": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/25/sources/9"
+      }
+    },
+    {
+      "source": "concept:reusablecontrols",
+      "target": "UI Framework.Wpf/Styling/TabStyles.cs",
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
         "jsonPointer": "/nodes/25/sources/8"
+      }
+    },
+    {
+      "source": "concept:reusablecontrols",
+      "target": "UI Framework.Wpf/ViewHost.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/25/sources/12"
       }
     },
     {
@@ -46877,7 +47129,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/25/sources/11"
+        "jsonPointer": "/nodes/25/sources/16"
       }
     },
     {
@@ -46886,7 +47138,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/25/sources/10"
+        "jsonPointer": "/nodes/25/sources/15"
+      }
+    },
+    {
+      "source": "concept:reusablecontrols",
+      "target": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/25/sources/14"
       }
     },
     {
@@ -46895,7 +47156,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/25/sources/9"
+        "jsonPointer": "/nodes/25/sources/13"
       }
     },
     {
@@ -48110,7 +48371,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/4"
+        "jsonPointer": "/nodes/23/sources/5"
       }
     },
     {
@@ -48119,7 +48380,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/1"
+        "jsonPointer": "/nodes/23/sources/2"
       }
     },
     {
@@ -48128,7 +48389,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/0"
+        "jsonPointer": "/nodes/23/sources/1"
       }
     },
     {
@@ -48137,7 +48398,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/14"
+        "jsonPointer": "/nodes/23/sources/15"
       }
     },
     {
@@ -48146,7 +48407,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/2"
+        "jsonPointer": "/nodes/23/sources/3"
       }
     },
     {
@@ -48155,7 +48416,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/13"
+        "jsonPointer": "/nodes/23/sources/14"
       }
     },
     {
@@ -48164,7 +48425,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/3"
+        "jsonPointer": "/nodes/23/sources/4"
       }
     },
     {
@@ -48173,7 +48434,16 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/20"
+        "jsonPointer": "/nodes/23/sources/21"
+      }
+    },
+    {
+      "source": "concept:virtualization",
+      "target": "UI Framework/UI.cs",
+      "kind": "evidenced by",
+      "evidence": {
+        "path": "docs/knowledge-graph.json",
+        "jsonPointer": "/nodes/23/sources/0"
       }
     },
     {
@@ -48209,7 +48479,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/18"
+        "jsonPointer": "/nodes/23/sources/19"
       }
     },
     {
@@ -48218,7 +48488,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/15"
+        "jsonPointer": "/nodes/23/sources/16"
       }
     },
     {
@@ -48227,7 +48497,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/12"
+        "jsonPointer": "/nodes/23/sources/13"
       }
     },
     {
@@ -48236,7 +48506,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/21"
+        "jsonPointer": "/nodes/23/sources/22"
       }
     },
     {
@@ -48245,7 +48515,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/23"
+        "jsonPointer": "/nodes/23/sources/24"
       }
     },
     {
@@ -48254,7 +48524,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/19"
+        "jsonPointer": "/nodes/23/sources/20"
       }
     },
     {
@@ -48263,7 +48533,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/16"
+        "jsonPointer": "/nodes/23/sources/17"
       }
     },
     {
@@ -48272,7 +48542,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/22"
+        "jsonPointer": "/nodes/23/sources/23"
       }
     },
     {
@@ -48281,7 +48551,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/8"
+        "jsonPointer": "/nodes/23/sources/9"
       }
     },
     {
@@ -48290,7 +48560,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/6"
+        "jsonPointer": "/nodes/23/sources/7"
       }
     },
     {
@@ -48299,7 +48569,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/17"
+        "jsonPointer": "/nodes/23/sources/18"
       }
     },
     {
@@ -48308,7 +48578,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/10"
+        "jsonPointer": "/nodes/23/sources/11"
       }
     },
     {
@@ -48317,7 +48587,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/5"
+        "jsonPointer": "/nodes/23/sources/6"
       }
     },
     {
@@ -48326,7 +48596,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/7"
+        "jsonPointer": "/nodes/23/sources/8"
       }
     },
     {
@@ -48335,7 +48605,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/9"
+        "jsonPointer": "/nodes/23/sources/10"
       }
     },
     {
@@ -48344,7 +48614,7 @@
       "kind": "evidenced by",
       "evidence": {
         "path": "docs/knowledge-graph.json",
-        "jsonPointer": "/nodes/23/sources/11"
+        "jsonPointer": "/nodes/23/sources/12"
       }
     },
     {
@@ -48732,7 +49002,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 42,
+        "line": 43,
         "text": "](accessibility.md)"
       }
     },
@@ -48742,7 +49012,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 79,
+        "line": 80,
         "text": "](agent-skill.md)"
       }
     },
@@ -48772,7 +49042,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 75,
+        "line": 76,
         "text": "](api-contract.md)"
       }
     },
@@ -48782,7 +49052,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 27,
+        "line": 28,
         "text": "](application-cleanup-policy-2026-09-25.md)"
       }
     },
@@ -48802,7 +49072,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 32,
+        "line": 33,
         "text": "](bindings.md)"
       }
     },
@@ -48812,7 +49082,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 31,
+        "line": 32,
         "text": "](components.md)"
       }
     },
@@ -48822,7 +49092,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 24,
+        "line": 25,
         "text": "](consumer-package-2026-09-25.md)"
       }
     },
@@ -48842,7 +49112,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 51,
+        "line": 52,
         "text": "](decisions/0001-selective-rendering.md)"
       }
     },
@@ -48862,7 +49132,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 26,
+        "line": 27,
         "text": "](editor-com-cleanup-2026-09-25.md)"
       }
     },
@@ -48872,7 +49142,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 25,
+        "line": 26,
         "text": "](editor-wait-isolation-2026-09-25.md)"
       }
     },
@@ -48882,7 +49152,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 33,
+        "line": 34,
         "text": "](editors.md)"
       }
     },
@@ -48892,7 +49162,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 30,
+        "line": 31,
         "text": "](error-recovery.md)"
       }
     },
@@ -48912,7 +49182,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 50,
+        "line": 51,
         "text": "](knowledge-graph.md)"
       }
     },
@@ -48922,7 +49192,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 46,
+        "line": 47,
         "text": "](launchpad.md)"
       }
     },
@@ -48932,7 +49202,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 48,
+        "line": 49,
         "text": "](layout-styling.md)"
       }
     },
@@ -48942,7 +49212,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 43,
+        "line": 44,
         "text": "](native-interop.md)"
       }
     },
@@ -48952,7 +49222,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 44,
+        "line": 45,
         "text": "](native-island-performance.md)"
       }
     },
@@ -48962,7 +49232,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 49,
+        "line": 50,
         "text": "](navigation.md)"
       }
     },
@@ -48972,7 +49242,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 67,
+        "line": 68,
         "text": "](navigation.md)"
       }
     },
@@ -48982,7 +49252,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 41,
+        "line": 42,
         "text": "](performance-2026-09-18.md)"
       }
     },
@@ -48992,7 +49262,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 38,
+        "line": 39,
         "text": "](performance-2026-09-21.md)"
       }
     },
@@ -49002,7 +49272,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 40,
+        "line": 41,
         "text": "](performance-exploration-2026-09-20.md)"
       }
     },
@@ -49012,7 +49282,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 36,
+        "line": 37,
         "text": "](performance-guardrails.md)"
       }
     },
@@ -49022,7 +49292,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 35,
+        "line": 36,
         "text": "](performance-results.md)"
       }
     },
@@ -49032,7 +49302,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 69,
+        "line": 70,
         "text": "](performance-results.md)"
       }
     },
@@ -49042,7 +49312,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 34,
+        "line": 35,
         "text": "](performance.md)"
       }
     },
@@ -49052,7 +49322,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 23,
+        "line": 24,
         "text": "](publication-status-2026-09-24.md)"
       }
     },
@@ -49112,8 +49382,28 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 20,
+        "line": 21,
         "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/README.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/README.md",
+        "line": 3,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/README.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/README.md",
+        "line": 20,
+        "text": "](releases/1.6.0.md)"
       }
     },
     {
@@ -49122,7 +49412,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 22,
+        "line": 23,
         "text": "](releasing.md)"
       }
     },
@@ -49132,7 +49422,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 28,
+        "line": 29,
         "text": "](review-resolution-2026-09-23.md)"
       }
     },
@@ -49142,7 +49432,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 53,
+        "line": 54,
         "text": "](roadmap.md)"
       }
     },
@@ -49152,7 +49442,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 45,
+        "line": 46,
         "text": "](stress-lab.md)"
       }
     },
@@ -49162,7 +49452,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 39,
+        "line": 40,
         "text": "](themed-reconciliation-2026-09-25.md)"
       }
     },
@@ -49172,7 +49462,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 37,
+        "line": 38,
         "text": "](timing-bottleneck-2026-10-24.md)"
       }
     },
@@ -49192,7 +49482,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 29,
+        "line": 30,
         "text": "](validation-costs-2026-09-23.md)"
       }
     },
@@ -49202,7 +49492,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 52,
+        "line": 53,
         "text": "](virtualization.md)"
       }
     },
@@ -49212,7 +49502,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 67,
+        "line": 68,
         "text": "](virtualization.md)"
       }
     },
@@ -49222,7 +49512,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 47,
+        "line": 48,
         "text": "](../samples/LogViewer/README.md)"
       }
     },
@@ -49232,7 +49522,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/README.md",
-        "line": 21,
+        "line": 22,
         "text": "](../samples/PackageWorkspace/README.md)"
       }
     },
@@ -49442,7 +49732,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 63,
+        "line": 72,
         "text": "](accessibility.md)"
       }
     },
@@ -49452,7 +49742,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 21,
+        "line": 30,
         "text": "](animation.md#repeating-playback-fw-014)"
       }
     },
@@ -49462,7 +49752,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 41,
+        "line": 50,
         "text": "](animation.md)"
       }
     },
@@ -49472,7 +49762,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 65,
+        "line": 74,
         "text": "](application-cleanup-policy-2026-09-25.md)"
       }
     },
@@ -49482,7 +49772,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 107,
+        "line": 116,
         "text": "](backlog.md)"
       }
     },
@@ -49492,7 +49782,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 60,
+        "line": 69,
         "text": "](bindings.md)"
       }
     },
@@ -49502,7 +49792,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 57,
+        "line": 66,
         "text": "](components.md)"
       }
     },
@@ -49512,7 +49802,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 20,
+        "line": 29,
         "text": "](controls.md)"
       }
     },
@@ -49522,7 +49812,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 122,
+        "line": 131,
         "text": "](design-tokens.md)"
       }
     },
@@ -49532,7 +49822,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 64,
+        "line": 73,
         "text": "](error-recovery.md)"
       }
     },
@@ -49542,7 +49832,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 116,
+        "line": 125,
         "text": "](fw019-package-adoption-2026-11-15.md)"
       }
     },
@@ -49552,7 +49842,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 122,
+        "line": 131,
         "text": "](icons.md)"
       }
     },
@@ -49562,7 +49852,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 61,
+        "line": 70,
         "text": "](layout-styling.md)"
       }
     },
@@ -49572,7 +49862,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 68,
+        "line": 77,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -49582,7 +49872,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 61,
+        "line": 70,
         "text": "](native-interop.md)"
       }
     },
@@ -49602,7 +49892,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 24,
+        "line": 33,
         "text": "](tooltips.md)"
       }
     },
@@ -49612,7 +49902,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/api-contract.md",
-        "line": 62,
+        "line": 71,
         "text": "](virtualization.md)"
       }
     },
@@ -49622,8 +49912,18 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1584,
+        "line": 1853,
         "text": "](../CHANGELOG.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "README.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1885,
+        "text": "](../README.md)"
       }
     },
     {
@@ -49632,7 +49932,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 753,
+        "line": 969,
         "text": "](accessibility-2026-10-26.md)"
       }
     },
@@ -49642,7 +49942,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 755,
+        "line": 971,
         "text": "](accessibility-2026-10-28.md)"
       }
     },
@@ -49652,7 +49952,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 332,
+        "line": 535,
         "text": "](agent-skill.md#controlled-first-draft-pilot--november-19-2026-fw-034)"
       }
     },
@@ -49662,7 +49962,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 357,
+        "line": 560,
         "text": "](agent-skill.md#phase-1-verification--november-15-2026-fw-030)"
       }
     },
@@ -49672,7 +49972,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 394,
+        "line": 597,
         "text": "](agent-skill.md#phase-1-verification--november-15-2026-fw-030)"
       }
     },
@@ -49682,7 +49982,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1530,
+        "line": 1799,
         "text": "](agent-skill.md)"
       }
     },
@@ -49692,8 +49992,28 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1601,
+        "line": 1870,
         "text": "](agent-skill.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/agent-skill.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1880,
+        "text": "](agent-skill.md#phase-1-verification--november-15-2026-fw-030)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/agent-skill.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1884,
+        "text": "](agent-skill.md#controlled-first-draft-pilot--november-19-2026-fw-034)"
       }
     },
     {
@@ -49702,7 +50022,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1149,
+        "line": 1418,
         "text": "](animation-performance-2026-11-19.md)"
       }
     },
@@ -49712,7 +50032,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1131,
+        "line": 1400,
         "text": "](animation.md#repeating-playback-fw-014)"
       }
     },
@@ -49722,17 +50042,37 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1149,
+        "line": 1418,
         "text": "](animation.md)"
       }
     },
     {
       "source": "docs/backlog.md",
+      "target": "docs/animation.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1886,
+        "text": "](animation.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/animation.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1893,
+        "text": "](animation.md#repeating-playback-fw-014)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
       "target": "docs/api-contract.md",
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1187,
+        "line": 1456,
         "text": "](api-contract.md)"
       }
     },
@@ -49742,7 +50082,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1592,
+        "line": 1861,
         "text": "](api-contract.md)"
       }
     },
@@ -49752,7 +50092,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 545,
+        "line": 761,
         "text": "](compact-button-validation.md)"
       }
     },
@@ -49762,7 +50102,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 639,
+        "line": 855,
         "text": "](compact-button-validation.md)"
       }
     },
@@ -49772,7 +50112,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1590,
+        "line": 1859,
         "text": "](compact-button-validation.md)"
       }
     },
@@ -49782,7 +50122,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 757,
+        "line": 973,
         "text": "](contrast-allocation-investigation-2026-10-28.md)"
       }
     },
@@ -49792,8 +50132,48 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1029,
+        "line": 1295,
         "text": "](controls.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/controls.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1892,
+        "text": "](controls.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/controls.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1901,
+        "text": "](controls.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/design-tokens.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1888,
+        "text": "](design-tokens.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/design-tokens.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1894,
+        "text": "](design-tokens.md)"
       }
     },
     {
@@ -49802,7 +50182,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 737,
+        "line": 953,
         "text": "](discovery-initialization-2026-10-28.md)"
       }
     },
@@ -49812,7 +50192,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 802,
+        "line": 1018,
         "text": "](editor-mount-investigation-2026-10-29.md)"
       }
     },
@@ -49822,7 +50202,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 850,
+        "line": 1066,
         "text": "](editor-mount-investigation-2026-10-29.md)"
       }
     },
@@ -49832,7 +50212,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1597,
+        "line": 1866,
         "text": "](editor-mount-investigation-2026-10-29.md)"
       }
     },
@@ -49842,8 +50222,38 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1598,
+        "line": 1867,
         "text": "](editor-mount-investigation-2026-10-29.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/editors.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1899,
+        "text": "](editors.md#declarative-keyboard-focus-150)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/editors.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1900,
+        "text": "](editors.md#textfield-and-texteditor)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/editors.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1903,
+        "text": "](editors.md)"
       }
     },
     {
@@ -49852,7 +50262,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 811,
+        "line": 1027,
         "text": "](fw007-guarded-move-2026-10-28.md)"
       }
     },
@@ -49862,7 +50272,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 812,
+        "line": 1028,
         "text": "](fw007-indexed-shuffles-2026-10-28.md)"
       }
     },
@@ -49872,7 +50282,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 813,
+        "line": 1029,
         "text": "](fw007-keyed-shuffles-2026-10-28.md)"
       }
     },
@@ -49882,7 +50292,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 809,
+        "line": 1025,
         "text": "](fw007-mount-allocations-2026-10-29.md)"
       }
     },
@@ -49892,7 +50302,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1597,
+        "line": 1866,
         "text": "](fw007-mount-allocations-2026-10-29.md)"
       }
     },
@@ -49902,7 +50312,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1006,
+        "line": 1272,
+        "text": "](fw012-release-reconciliation-2026-11-15.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw012-release-reconciliation-2026-11-15.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1873,
         "text": "](fw012-release-reconciliation-2026-11-15.md)"
       }
     },
@@ -49912,7 +50332,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 472,
+        "line": 688,
         "text": "](fw017-appearance-acceptance-2026-11-15.md)"
       }
     },
@@ -49922,7 +50342,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1212,
+        "line": 1481,
+        "text": "](fw017-appearance-acceptance-2026-11-15.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw017-appearance-acceptance-2026-11-15.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1874,
         "text": "](fw017-appearance-acceptance-2026-11-15.md)"
       }
     },
@@ -49932,7 +50362,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1229,
+        "line": 1498,
         "text": "](fw017-evidence-review-2026-11-15.md)"
       }
     },
@@ -49942,7 +50372,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1328,
+        "line": 1597,
         "text": "](fw018-automation-retention-2026-11-15.md)"
       }
     },
@@ -49952,7 +50382,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1403,
+        "line": 1672,
         "text": "](fw018-bounded-reporting-2026-11-13.md)"
       }
     },
@@ -49962,7 +50392,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1303,
+        "line": 1572,
         "text": "](fw018-guidedgrade-closed-resources-2026-11-15.md)"
       }
     },
@@ -49972,7 +50402,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1387,
+        "line": 1656,
         "text": "](fw018-heap-handle-attribution-2026-11-13.md)"
       }
     },
@@ -49982,7 +50412,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1373,
+        "line": 1642,
         "text": "](fw018-long-memory-2026-11-15.md)"
       }
     },
@@ -49992,7 +50422,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1313,
+        "line": 1582,
         "text": "](fw018-manual-focus-2026-11-15.md)"
       }
     },
@@ -50002,7 +50432,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 471,
+        "line": 687,
         "text": "](fw018-memory-budgets-2026-11-15.md)"
       }
     },
@@ -50012,7 +50442,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1260,
+        "line": 1529,
+        "text": "](fw018-memory-budgets-2026-11-15.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw018-memory-budgets-2026-11-15.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1872,
         "text": "](fw018-memory-budgets-2026-11-15.md)"
       }
     },
@@ -50022,7 +50462,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1431,
+        "line": 1700,
         "text": "](fw018-memory-diagnostics-2026-11-13.md)"
       }
     },
@@ -50032,7 +50472,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1276,
+        "line": 1545,
         "text": "](fw018-peer-cache-cleanup-2026-11-15.md)"
       }
     },
@@ -50042,7 +50482,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1288,
+        "line": 1557,
         "text": "](fw018-plain-wpf-focus-2026-11-15.md)"
       }
     },
@@ -50052,7 +50492,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1415,
+        "line": 1684,
         "text": "](fw018-reporting-retention-2026-11-13.md)"
       }
     },
@@ -50062,7 +50502,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1341,
+        "line": 1610,
         "text": "](fw018-snipping-comparison-2026-11-15.md)"
       }
     },
@@ -50072,7 +50512,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 473,
+        "line": 689,
         "text": "](fw019-package-adoption-2026-11-15.md)"
       }
     },
@@ -50082,7 +50522,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1471,
+        "line": 1740,
+        "text": "](fw019-package-adoption-2026-11-15.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw019-package-adoption-2026-11-15.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1875,
         "text": "](fw019-package-adoption-2026-11-15.md)"
       }
     },
@@ -50092,7 +50542,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1641,
+        "line": 1877,
+        "text": "](fw027-local-candidate-2026-11-15.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw027-local-candidate-2026-11-15.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1922,
         "text": "](fw027-local-candidate-2026-11-15.md)"
       }
     },
@@ -50102,7 +50562,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 200,
+        "line": 403,
+        "text": "](fw040-tooltips-2026-11-21.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw040-tooltips-2026-11-21.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1890,
         "text": "](fw040-tooltips-2026-11-21.md)"
       }
     },
@@ -50112,8 +50582,48 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 158,
+        "line": 361,
         "text": "](fw041-icon-button-sizing-2026-11-21.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/fw041-icon-button-sizing-2026-11-21.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1891,
+        "text": "](fw041-icon-button-sizing-2026-11-21.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/icons.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1887,
+        "text": "](icons.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/icons.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1891,
+        "text": "](icons.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/icons.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1896,
+        "text": "](icons.md#compact-and-flat-icon-buttons)"
       }
     },
     {
@@ -50122,7 +50632,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1520,
+        "line": 1789,
         "text": "](knowledge-graph/README.md#visual-git-history)"
       }
     },
@@ -50132,7 +50642,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1595,
+        "line": 1864,
         "text": "](knowledge-graph/README.md)"
       }
     },
@@ -50142,7 +50652,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1596,
+        "line": 1865,
         "text": "](knowledge-graph/README.md#visual-git-history)"
       }
     },
@@ -50152,7 +50662,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1506,
+        "line": 1775,
         "text": "](knowledge-graph/validation/2026-10-24.md)"
       }
     },
@@ -50162,7 +50672,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1595,
+        "line": 1864,
         "text": "](knowledge-graph/validation/2026-10-24.md)"
       }
     },
@@ -50172,7 +50682,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1521,
+        "line": 1790,
         "text": "](knowledge-graph/validation/2026-10-27.md)"
       }
     },
@@ -50182,7 +50692,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1596,
+        "line": 1865,
         "text": "](knowledge-graph/validation/2026-10-27.md)"
       }
     },
@@ -50192,7 +50702,37 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 553,
+        "line": 769,
+        "text": "](layout-styling.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/layout-styling.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1895,
+        "text": "](layout-styling.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/layout-styling.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1898,
+        "text": "](layout-styling.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/layout-styling.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1903,
         "text": "](layout-styling.md)"
       }
     },
@@ -50202,7 +50742,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 16,
+        "line": 34,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -50212,7 +50752,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 710,
+        "line": 926,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -50222,7 +50762,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 749,
+        "line": 965,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -50232,7 +50772,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1599,
+        "line": 1868,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -50242,7 +50782,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1600,
+        "line": 1869,
         "text": "](manual-acceptance-2026-10-29.md)"
       }
     },
@@ -50252,7 +50792,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1260,
+        "line": 1529,
+        "text": "](memory-budgets.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/memory-budgets.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1872,
         "text": "](memory-budgets.md)"
       }
     },
@@ -50262,7 +50812,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 984,
+        "line": 1248,
         "text": "](native-interop.md)"
       }
     },
@@ -50272,7 +50822,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 666,
+        "line": 882,
         "text": "](native-island-performance.md)"
       }
     },
@@ -50282,7 +50832,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1594,
+        "line": 1863,
         "text": "](native-island-performance.md)"
       }
     },
@@ -50292,7 +50842,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 925,
+        "line": 1189,
         "text": "](native-lifetime-2026-10-29.md)"
       }
     },
@@ -50302,7 +50852,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1447,
+        "line": 1716,
         "text": "](native-lifetime-2026-10-29.md)"
       }
     },
@@ -50312,7 +50862,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 878,
+        "line": 1142,
+        "text": "](native-provider-stall-policy.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/native-provider-stall-policy.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1871,
         "text": "](native-provider-stall-policy.md)"
       }
     },
@@ -50322,7 +50882,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 521,
+        "line": 737,
         "text": "](native-style-validation.md)"
       }
     },
@@ -50332,7 +50892,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 924,
+        "line": 1188,
         "text": "](native-window-memory-2026-10-29.md)"
       }
     },
@@ -50342,7 +50902,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1446,
+        "line": 1715,
         "text": "](native-window-memory-2026-10-29.md)"
       }
     },
@@ -50352,7 +50912,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 860,
+        "line": 1076,
         "text": "](performance-evidence/2026-10-29-editor-hosted/README.md)"
       }
     },
@@ -50362,7 +50922,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1598,
+        "line": 1867,
         "text": "](performance-evidence/2026-10-29-editor-hosted/README.md)"
       }
     },
@@ -50372,7 +50932,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 810,
+        "line": 1026,
         "text": "](performance-evidence/2026-10-29-mount-allocations/README.md)"
       }
     },
@@ -50382,7 +50942,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 269,
+        "line": 472,
+        "text": "](performance-evidence/2026-11-20-design-tokens/README.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/performance-evidence/2026-11-20-design-tokens/README.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1888,
         "text": "](performance-evidence/2026-11-20-design-tokens/README.md)"
       }
     },
@@ -50392,7 +50962,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 282,
+        "line": 485,
+        "text": "](performance-evidence/2026-11-20-icons/README.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/performance-evidence/2026-11-20-icons/README.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1887,
         "text": "](performance-evidence/2026-11-20-icons/README.md)"
       }
     },
@@ -50402,7 +50982,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1558,
+        "line": 1827,
         "text": "](performance-guardrails.md)"
       }
     },
@@ -50412,7 +50992,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 988,
+        "line": 1254,
         "text": "](reactivity-performance-investigation.md)"
       }
     },
@@ -50422,7 +51002,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 520,
+        "line": 736,
         "text": "](releases/0.1.0-alpha.4.md)"
       }
     },
@@ -50432,7 +51012,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1589,
+        "line": 1858,
         "text": "](releases/0.1.0-alpha.4.md)"
       }
     },
@@ -50442,7 +51022,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 506,
+        "line": 722,
         "text": "](releases/0.1.0-alpha.5.md)"
       }
     },
@@ -50452,7 +51032,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 547,
+        "line": 763,
         "text": "](releases/0.1.0-alpha.5.md)"
       }
     },
@@ -50462,7 +51042,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1591,
+        "line": 1860,
         "text": "](releases/0.1.0-alpha.5.md)"
       }
     },
@@ -50472,7 +51052,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 772,
+        "line": 988,
         "text": "](releases/0.1.0-alpha.7.md)"
       }
     },
@@ -50482,7 +51062,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1551,
+        "line": 1820,
+        "text": "](releases/0.1.0-alpha.7.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/0.1.0-alpha.7.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1876,
         "text": "](releases/0.1.0-alpha.7.md)"
       }
     },
@@ -50492,7 +51082,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1659,
+        "line": 1878,
+        "text": "](releases/1.0.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.0.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1940,
         "text": "](releases/1.0.0.md)"
       }
     },
@@ -50502,7 +51102,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 294,
+        "line": 497,
         "text": "](releases/1.1.0.md)"
       }
     },
@@ -50512,7 +51112,27 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1665,
+        "line": 1879,
+        "text": "](releases/1.1.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.1.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1886,
+        "text": "](releases/1.1.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.1.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1946,
         "text": "](releases/1.1.0.md)"
       }
     },
@@ -50522,7 +51142,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 14,
+        "line": 32,
         "text": "](releases/1.2.0.md)"
       }
     },
@@ -50532,7 +51152,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 255,
+        "line": 458,
+        "text": "](releases/1.2.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.2.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1889,
         "text": "](releases/1.2.0.md)"
       }
     },
@@ -50542,8 +51172,228 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 8,
+        "line": 26,
         "text": "](releases/1.3.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 21,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1314,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1382,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1892,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1893,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 17,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 146,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1894,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1895,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1896,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1897,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1898,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1899,
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 8,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 150,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 165,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 179,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1080,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1900,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1901,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1902,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1903,
+        "text": "](releases/1.6.0.md)"
       }
     },
     {
@@ -50552,7 +51402,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 377,
+        "line": 283,
+        "text": "](releasing.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releasing.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 580,
         "text": "](releasing.md#fast-documentation-and-skill-content-pushes)"
       }
     },
@@ -50562,7 +51422,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 386,
+        "line": 589,
         "text": "](releasing.md#decide-performance-coverage-before-pushing)"
       }
     },
@@ -50572,7 +51432,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 441,
+        "line": 657,
         "text": "](releasing.md#next-release-candidate)"
       }
     },
@@ -50582,8 +51442,28 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 528,
+        "line": 744,
         "text": "](releasing.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releasing.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1881,
+        "text": "](releasing.md#decide-performance-coverage-before-pushing)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/releasing.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1882,
+        "text": "](releasing.md#fast-documentation-and-skill-content-pushes)"
       }
     },
     {
@@ -50592,7 +51472,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 760,
+        "line": 976,
         "text": "](textbox-contrast-2026-10-28.md)"
       }
     },
@@ -50602,7 +51482,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 743,
+        "line": 959,
         "text": "](theme-resource-batching-2026-10-28.md)"
       }
     },
@@ -50612,7 +51492,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 763,
+        "line": 979,
         "text": "](theme-resource-batching-2026-10-28.md)"
       }
     },
@@ -50622,7 +51502,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 573,
+        "line": 789,
         "text": "](timing-bottleneck-2026-10-24.md)"
       }
     },
@@ -50632,7 +51512,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1593,
+        "line": 1862,
         "text": "](timing-bottleneck-2026-10-24.md)"
       }
     },
@@ -50642,7 +51522,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 600,
+        "line": 816,
         "text": "](timing-variance-investigation.md)"
       }
     },
@@ -50652,7 +51532,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 1593,
+        "line": 1862,
         "text": "](timing-variance-investigation.md)"
       }
     },
@@ -50662,7 +51542,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 200,
+        "line": 403,
+        "text": "](tooltips.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/tooltips.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1890,
         "text": "](tooltips.md)"
       }
     },
@@ -50672,7 +51562,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 718,
+        "line": 934,
+        "text": "](virtualization.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/virtualization.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1902,
         "text": "](virtualization.md)"
       }
     },
@@ -50682,7 +51582,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 711,
+        "line": 927,
         "text": "](virtualized-editing-2026-10-24.md)"
       }
     },
@@ -50692,7 +51592,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 942,
+        "line": 1206,
         "text": "](webview2-acceptance-2026-10-29.md)"
       }
     },
@@ -50702,7 +51602,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 883,
+        "line": 1147,
+        "text": "](webview2-final-2026-11-11.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/webview2-final-2026-11-11.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1871,
         "text": "](webview2-final-2026-11-11.md)"
       }
     },
@@ -50712,7 +51622,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 948,
+        "line": 1212,
         "text": "](webview2-interaction-2026-10-29.md)"
       }
     },
@@ -50722,7 +51632,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 961,
+        "line": 1225,
         "text": "](webview2-recovery-2026-10-29.md)"
       }
     },
@@ -50732,7 +51642,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 903,
+        "line": 1167,
         "text": "](webview2-retention-2026-11-11.md)"
       }
     },
@@ -50742,7 +51652,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 929,
+        "line": 1193,
         "text": "](webview2-review-2026-10-29.md)"
       }
     },
@@ -50752,8 +51662,18 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 911,
+        "line": 1175,
         "text": "](webview2-shutdown-2026-11-11.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "docs/workspace-layout.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1897,
+        "text": "](workspace-layout.md)"
       }
     },
     {
@@ -50762,7 +51682,17 @@
       "kind": "links",
       "evidence": {
         "path": "docs/backlog.md",
-        "line": 358,
+        "line": 561,
+        "text": "](../samples/LogViewer/README.md)"
+      }
+    },
+    {
+      "source": "docs/backlog.md",
+      "target": "samples/LogViewer/README.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/backlog.md",
+        "line": 1883,
         "text": "](../samples/LogViewer/README.md)"
       }
     },
@@ -50902,7 +51832,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/controls.md",
-        "line": 65,
+        "line": 85,
         "text": "](animation.md#repeating-playback-fw-014)"
       }
     },
@@ -50912,7 +51842,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/controls.md",
-        "line": 79,
+        "line": 99,
         "text": "](native-interop.md)"
       }
     },
@@ -52238,6 +53168,16 @@
     },
     {
       "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Interop/NativeStyleResources.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 191,
+        "text": "](../UI%20Framework.Wpf/Interop/NativeStyleResources.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
       "target": "UI Framework.Wpf/Interop/NativeStyleScope.cs",
       "kind": "links",
       "evidence": {
@@ -52354,6 +53294,16 @@
         "path": "docs/knowledge-graph.md",
         "line": 185,
         "text": "](../UI%20Framework.Wpf/Rendering/FocusIdentity.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 168,
+        "text": "](../UI%20Framework.Wpf/Rendering/InputPlaceholder.cs)"
       }
     },
     {
@@ -52528,12 +53478,62 @@
     },
     {
       "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 168,
+        "text": "](../UI%20Framework.Wpf/Rendering/PlaceholderText.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../UI%20Framework.Wpf/Rendering/PlaceholderText.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 168,
+        "text": "](../UI%20Framework.Wpf/Rendering/TextFieldSubmit.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
       "target": "UI Framework.Wpf/Styling/ButtonContentPresenter.cs",
       "kind": "links",
       "evidence": {
         "path": "docs/knowledge-graph.md",
         "line": 169,
         "text": "](../UI%20Framework.Wpf/Styling/ButtonContentPresenter.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/LinkStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../UI%20Framework.Wpf/Styling/LinkStyles.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/LinkStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 191,
+        "text": "](../UI%20Framework.Wpf/Styling/LinkStyles.cs)"
       }
     },
     {
@@ -52638,6 +53638,26 @@
     },
     {
       "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../UI%20Framework.Wpf/Styling/ProgressBarStyles.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 191,
+        "text": "](../UI%20Framework.Wpf/Styling/ProgressBarStyles.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
       "target": "UI Framework.Wpf/Styling/ScrollBarStyles.cs",
       "kind": "links",
       "evidence": {
@@ -52664,6 +53684,26 @@
         "path": "docs/knowledge-graph.md",
         "line": 187,
         "text": "](../UI%20Framework.Wpf/Styling/ScrollBarStyles.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/TabStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../UI%20Framework.Wpf/Styling/TabStyles.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework.Wpf/Styling/TabStyles.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 191,
+        "text": "](../UI%20Framework.Wpf/Styling/TabStyles.cs)"
       }
     },
     {
@@ -53538,6 +54578,26 @@
     },
     {
       "source": "docs/knowledge-graph.md",
+      "target": "UI Framework/Styling/FontWeightKind.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../UI%20Framework/Styling/FontWeightKind.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework/Styling/FontWeightKind.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 171,
+        "text": "](../UI%20Framework/Styling/FontWeightKind.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
       "target": "UI Framework/Styling/IconTokens.cs",
       "kind": "links",
       "evidence": {
@@ -53692,6 +54752,16 @@
       "kind": "links",
       "evidence": {
         "path": "docs/knowledge-graph.md",
+        "line": 189,
+        "text": "](../UI%20Framework/UI.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework/UI.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
         "line": 191,
         "text": "](../UI%20Framework/UI.cs)"
       }
@@ -53824,6 +54894,16 @@
         "path": "docs/knowledge-graph.md",
         "line": 206,
         "text": "](../UI%20Framework/View.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "UI Framework/ViewExtras.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 168,
+        "text": "](../UI%20Framework/ViewExtras.cs)"
       }
     },
     {
@@ -55064,6 +56144,16 @@
         "path": "docs/knowledge-graph.md",
         "line": 205,
         "text": "](../docs/releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 199,
+        "text": "](../docs/releases/1.6.0.md)"
       }
     },
     {
@@ -58448,6 +59538,26 @@
     },
     {
       "source": "docs/knowledge-graph.md",
+      "target": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../tests/UI%20Framework.Checks/ReusableControlThemeTests.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 191,
+        "text": "](../tests/UI%20Framework.Checks/ReusableControlThemeTests.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
       "target": "tests/UI Framework.Checks/ReusableControlsTests.cs",
       "kind": "links",
       "evidence": {
@@ -58624,6 +59734,26 @@
         "path": "docs/knowledge-graph.md",
         "line": 205,
         "text": "](../tests/UI%20Framework.Checks/TooltipTests.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 168,
+        "text": "](../tests/UI%20Framework.Checks/TypographyAndPlaceholderTests.cs)"
+      }
+    },
+    {
+      "source": "docs/knowledge-graph.md",
+      "target": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/knowledge-graph.md",
+        "line": 169,
+        "text": "](../tests/UI%20Framework.Checks/TypographyAndPlaceholderTests.cs)"
       }
     },
     {
@@ -59552,7 +60682,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 89,
+        "line": 107,
         "text": "](animation.md)"
       }
     },
@@ -59562,7 +60692,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 109,
+        "line": 127,
         "text": "](compact-button-validation.md)"
       }
     },
@@ -59572,7 +60702,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 53,
+        "line": 71,
         "text": "](design-tokens.md)"
       }
     },
@@ -59582,7 +60712,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 137,
+        "line": 155,
         "text": "](fw017-appearance-acceptance-2026-11-15.md)"
       }
     },
@@ -59602,7 +60732,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 88,
+        "line": 106,
         "text": "](navigation.md)"
       }
     },
@@ -59612,7 +60742,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 41,
+        "line": 59,
         "text": "](workspace-layout.md)"
       }
     },
@@ -59622,7 +60752,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/layout-styling.md",
-        "line": 135,
+        "line": 153,
         "text": "](../tools/SkillPreview/AppearanceScreen.cs)"
       }
     },
@@ -60772,7 +61902,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.4.0.md",
-        "line": 19,
+        "line": 24,
         "text": "](../animation.md#repeating-playback-fw-014)"
       }
     },
@@ -60782,7 +61912,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.4.0.md",
-        "line": 18,
+        "line": 23,
         "text": "](../controls.md)"
       }
     },
@@ -60792,8 +61922,18 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.4.0.md",
-        "line": 20,
+        "line": 25,
         "text": "](../performance-guardrails.md#mount-timing-decomposition-diagnostic)"
+      }
+    },
+    {
+      "source": "docs/releases/1.4.0.md",
+      "target": "docs/releases/1.5.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.4.0.md",
+        "line": 32,
+        "text": "](1.5.0.md)"
       }
     },
     {
@@ -60802,7 +61942,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 46,
+        "line": 51,
         "text": "](../api-contract.md)"
       }
     },
@@ -60812,7 +61952,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 41,
+        "line": 46,
         "text": "](../design-tokens.md)"
       }
     },
@@ -60822,7 +61962,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 45,
+        "line": 50,
         "text": "](../editors.md#declarative-keyboard-focus-150)"
       }
     },
@@ -60832,7 +61972,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 43,
+        "line": 48,
         "text": "](../icons.md#compact-and-flat-icon-buttons)"
       }
     },
@@ -60842,7 +61982,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 42,
+        "line": 47,
         "text": "](../layout-styling.md)"
       }
     },
@@ -60852,8 +61992,58 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releases/1.5.0.md",
-        "line": 44,
+        "line": 49,
         "text": "](../workspace-layout.md)"
+      }
+    },
+    {
+      "source": "docs/releases/1.6.0.md",
+      "target": "docs/api-contract.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.6.0.md",
+        "line": 31,
+        "text": "](../api-contract.md)"
+      }
+    },
+    {
+      "source": "docs/releases/1.6.0.md",
+      "target": "docs/controls.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.6.0.md",
+        "line": 29,
+        "text": "](../controls.md)"
+      }
+    },
+    {
+      "source": "docs/releases/1.6.0.md",
+      "target": "docs/editors.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.6.0.md",
+        "line": 29,
+        "text": "](../editors.md)"
+      }
+    },
+    {
+      "source": "docs/releases/1.6.0.md",
+      "target": "docs/layout-styling.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.6.0.md",
+        "line": 30,
+        "text": "](../layout-styling.md)"
+      }
+    },
+    {
+      "source": "docs/releases/1.6.0.md",
+      "target": "docs/virtualization.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releases/1.6.0.md",
+        "line": 30,
+        "text": "](../virtualization.md)"
       }
     },
     {
@@ -60862,7 +62052,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 41,
+        "line": 46,
         "text": "](backlog.md)"
       }
     },
@@ -60872,7 +62062,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 16,
+        "line": 18,
         "text": "](releases/0.1.0-alpha.7.md)"
       }
     },
@@ -60882,7 +62072,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 14,
+        "line": 16,
         "text": "](releases/1.0.0.md)"
       }
     },
@@ -60892,7 +62082,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 10,
+        "line": 12,
         "text": "](releases/1.1.0.md)"
       }
     },
@@ -60902,7 +62092,7 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 7,
+        "line": 9,
         "text": "](releases/1.2.0.md)"
       }
     },
@@ -60912,18 +62102,48 @@
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
-        "line": 3,
+        "line": 7,
         "text": "](releases/1.3.0.md)"
       }
     },
     {
       "source": "docs/releasing.md",
-      "target": "docs/releases/1.3.0.md",
+      "target": "docs/releases/1.4.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releasing.md",
+        "line": 6,
+        "text": "](releases/1.4.0.md)"
+      }
+    },
+    {
+      "source": "docs/releasing.md",
+      "target": "docs/releases/1.5.0.md",
       "kind": "links",
       "evidence": {
         "path": "docs/releasing.md",
         "line": 5,
-        "text": "](releases/1.3.0.md)"
+        "text": "](releases/1.5.0.md)"
+      }
+    },
+    {
+      "source": "docs/releasing.md",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releasing.md",
+        "line": 4,
+        "text": "](releases/1.6.0.md)"
+      }
+    },
+    {
+      "source": "docs/releasing.md",
+      "target": "samples/PackageWorkspace/PackageWorkspace.csproj",
+      "kind": "links",
+      "evidence": {
+        "path": "docs/releasing.md",
+        "line": 38,
+        "text": "](../samples/PackageWorkspace/PackageWorkspace.csproj)"
       }
     },
     {
@@ -61948,6 +63168,11 @@
     },
     {
       "source": "group:UI Framework",
+      "target": "UI Framework/Styling/FontWeightKind.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework",
       "target": "UI Framework/Styling/IconTokens.cs",
       "kind": "contains"
     },
@@ -62103,6 +63328,11 @@
     },
     {
       "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Rendering/InputPlaceholder.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
       "target": "UI Framework.Wpf/Rendering/LinkElement.cs",
       "kind": "contains"
     },
@@ -62123,7 +63353,22 @@
     },
     {
       "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Rendering/PlaceholderText.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Rendering/TextFieldSubmit.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
       "target": "UI Framework.Wpf/Styling/ButtonContentPresenter.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Styling/LinkStyles.cs",
       "kind": "contains"
     },
     {
@@ -62148,7 +63393,17 @@
     },
     {
       "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Styling/ProgressBarStyles.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
       "target": "UI Framework.Wpf/Styling/ScrollBarStyles.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:UI Framework.Wpf",
+      "target": "UI Framework.Wpf/Styling/TabStyles.cs",
       "kind": "contains"
     },
     {
@@ -92583,6 +93838,11 @@
     },
     {
       "source": "group:docs",
+      "target": "docs/releases/1.6.0.md",
+      "kind": "contains"
+    },
+    {
+      "source": "group:docs",
       "target": "docs/releasing.md",
       "kind": "contains"
     },
@@ -94198,6 +95458,11 @@
     },
     {
       "source": "group:tests",
+      "target": "tests/UI Framework.Checks/ReusableControlThemeTests.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:tests",
       "target": "tests/UI Framework.Checks/ReusableControlsTests.cs",
       "kind": "contains"
     },
@@ -94279,6 +95544,11 @@
     {
       "source": "group:tests",
       "target": "tests/UI Framework.Checks/TooltipTests.cs",
+      "kind": "contains"
+    },
+    {
+      "source": "group:tests",
+      "target": "tests/UI Framework.Checks/TypographyAndPlaceholderTests.cs",
       "kind": "contains"
     },
     {
@@ -94762,7 +96032,7 @@
       "kind": "links",
       "evidence": {
         "path": "skills/ui-framework/SKILL.md",
-        "line": 74,
+        "line": 83,
         "text": "](references/behavior-examples.md)"
       }
     },

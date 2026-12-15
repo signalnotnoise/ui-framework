@@ -11,7 +11,16 @@ part of this tested support claim.
 
 ## Supported surface
 
-Source-only additions are recorded in `PublicAPI.Unshipped.txt` until released.
+`PublicAPI.Unshipped.txt` holds unshipped additions between releases when present.
+Version 1.6.0 (prepared candidate in source and `PublicAPI.Shipped.txt`; not yet
+available in published `1.5.0`) adds `View.OnSubmit(Action?)` / `View.Submit`
+(FW-008, single-line `TextField` submit callback), scoped `ThemeStyles.Apply`
+styling for `Tabs`/`Progress`/`Link` with explicit `Link.Foreground(...)` override
+and `PreserveNative` `Hyperlink` isolation (FW-049), the parent-filled
+`UI.VirtualList(IEnumerable<View> rows)` overload (FW-050), and `FontWeightKind`,
+`View.FontWeight(FontWeightKind?)`, `View.FontFamily(string?)`,
+`TypographyTokens.MonospaceFontFamily`, `View.Monospace(bool)`,
+`View.SingleLine(bool)`, and `View.Placeholder(string?)` (FW-051).
 Version 1.5.0 adds semantic `StatusTokens` (`ThemeTokens.Status`),
 `ThemeStyles.WithSystemHighContrast`, `ThemeScope`, `ThemeStyles.ApplyNativeChrome`,
 `View.Border`/`BorderSpec`, `UI.Box()`, `View.Compact()`, `ButtonStyleKind.Tab`,
